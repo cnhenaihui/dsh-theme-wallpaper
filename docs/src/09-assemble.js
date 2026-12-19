@@ -29,14 +29,19 @@
         // ctx.on 返回 disposer，必须留住 —— 否则插件被禁用后这个监听器还挂在宿主上，
         // 每次 theme/change 都会调进已经拆卸的模块（A19「卸载净空」）。
         const disposeThemeChange = ctx.on('theme/change', () => {
-          // overrideTokens 自己也会发 theme/change：busy 期间忽略，避免递归重算
-          if (!bgSurfaceBusy) {
-            const scheme = bgIsDark() ? 'dark' : 'light';
-            if (scheme !== bgLastScheme) {
-              bgLastScheme = scheme;
-              bgApplySurface();
-              bgApplyVars();
-            }
+          // 插件自己装层引发的 theme/change：一律跳过。
+          //
+          // 一次切主题要重装两层（壁纸层 + 主题层），宿主每次 overrideTokens 都
+          // publish() 一次，于是连发两次 theme/change。若这里每次都 notify，
+          // 设置页（62 个主题芯片 + 壁纸图库）就要整体重渲染三遍，主线程占满 ——
+          // 用户感觉到的「切主题卡住」主要就是这个。
+          // 这类变更由 setTheme / setBgIgnoreTheme 末尾统一 notify 一次。
+          if (layersBusy > 0) return;
+          const scheme = bgIsDark() ? 'dark' : 'light';
+          if (scheme !== bgLastScheme) {
+            bgLastScheme = scheme;
+            bgApplySurface();
+            bgApplyVars();
           }
           notify();
         });

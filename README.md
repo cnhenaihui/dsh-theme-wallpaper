@@ -27,6 +27,8 @@ Everything is applied through the host's theme token layer plus a small injected
 
 ## How the wallpaper shows through / 壁纸怎么透出来
 
+## How the wallpaper shows through / 壁纸怎么透出来
+
 DSH's interface is a stack of surfaces, and each layer reads a different token. The plugin only makes **two** of them translucent:
 
 | Layer / 层 | Token | Treated |
@@ -110,29 +112,33 @@ All options live in DeepSeek Harness settings under **Appearance & Wallpaper**. 
 
 ```bash
 node docs/_assemble.mjs          # assemble client.js (--check validates only)
-node test/run-all.mjs            # 5 layers, 163 assertions
+node test/run-all.mjs            # 5 layers, 165 assertions
 node test/run-all.mjs --mutation # extra mutation pass (temporarily edits sources, restores)
 node docs/_render_page.mjs       # render 8 preview pages to docs/_page-*.html
 ```
 
-Both the assembler and `run-all.mjs` need to spawn child processes. In a sandbox that forbids `spawn` (it surfaces as `EPERM`), run the five layers directly instead:
+Both the assembler and `run-all.mjs` need to spawn child processes. In a sandbox that forbids `spawn` (it surfaces as `EPERM`), run the layers directly instead:
 
 ```bash
 node docs/_assemble.mjs
 node docs/_selfcheck.mjs        # 23
 node docs/_engine_smoke.mjs     # 21
-node docs/_verify_v2.mjs        # 96
+node docs/_verify_v2.mjs        # 98
 node docs/_scenario.mjs         # 23
 node docs/_check_bundle.mjs     # bundle guards, incl. the no-overlap rule
 ```
 
 See [`tests-report.md`](tests-report.md) for what each layer covers and what it does not.
 
-`client.js` 由 `docs/src/` 的八段拼装而成，构建零依赖。拼装脚本与 `run-all.mjs` 都要起子进程；在禁止 `spawn` 的沙箱里（表现为 `EPERM`）改为逐层直接跑，见上面的命令。覆盖范围与未覆盖范围见 [`tests-report.md`](tests-report.md)。
+`client.js` 由 `docs/src/` 的八段拼装而成，构建零依赖。拼装脚本与 `run-all.mjs` 都要起子进程；在禁止 `spawn` 的沙箱里（表现为 `EPERM`）改为逐层直接跑，见上面的命令。
 
 ## Version history / 版本历史
 
-> **2.1.0** — renamed to `@cnhenaihui/dsh-theme-wallpaper`; added the ✓ badge on the active theme with `radiogroup` semantics; added three one-click presets and per-slider hints; removed a "penetration depth" setting that caused page-wide text overlap.
+> **2.3.0** — removed the boot transition screen. Three attempts failed to make it appear on the desktop app: the Host half never activated there, and the injection channel (structured rows via `webserver/index-inject`) was correct but never reached. Rather than ship a broken feature, it is gone, along with the Host half (`lib/`), the settings toggle and the `main` entry. The plugin is back to a pure browser half — theme and wallpaper only, exactly as 2.1.0 shipped them. For a boot animation, use a dedicated plugin: [`lxj5820/dsh-boot-animation`](https://github.com/lxj5820/dsh-boot-animation) is the most starred and the most defensive about failure.
+>
+> 移除了启动过渡画面。三次尝试都没能让它在桌面端出现：Host 半边在桌面端从未激活，注入通道（`webserver/index-inject` 的结构化行）虽然是对的，但根本没走到。与其留一个坏掉的功能，不如删干净 —— 连带 `lib/`、设置页开关、`main` 入口一起去掉。插件回到纯浏览器半边，主题与壁纸和 2.1.0 完全一致。要开机动画请用专门的插件：[`lxj5820/dsh-boot-animation`](https://github.com/lxj5820/dsh-boot-animation) 星数最高、对失败的处理最完整。
+>
+> **2.1.0** — renamed to `@cnhenaihui/dsh-theme-wallpaper`; ✓ badge on the active theme with `radiogroup` semantics; three one-click presets and per-slider hints; removed a "penetration depth" setting that caused page-wide text overlap.
 >
 > 改名为 `@cnhenaihui/dsh-theme-wallpaper`；当前主题加 ✓ 勾并补齐 `radiogroup` 语义；新增三个一键预设与每个滑块的效果说明；移除会导致整页字体重叠的「透出范围」分档。
 >

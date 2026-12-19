@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>主题画廊 · 22 套</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 32px 64px;
+    background: #08080a; color: #e8e8ec;
+    font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  header { max-width: 1280px; margin: 0 auto 32px; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; letter-spacing: .01em; }
+  header p { margin: 0; color: #8a8a93; font-size: 13px; }
+  h2 {
+    max-width: 1280px; margin: 40px auto 16px; font-size: 13px; font-weight: 600;
+    color: #8a8a93; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .grid {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  }
+  .card {
+    margin: 0; border-radius: 12px; overflow: hidden;
+    background: #101013; border: 1px solid #1e1e23;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .card:hover { border-color: #2f2f38; transform: translateY(-2px); }
+  .swatch { display: grid; grid-template-columns: repeat(4, 1fr); height: 7px; }
+  .swatch i { display: block; }
+  .stage { padding: 14px 14px 0; }
+  .chrome { display: flex; gap: 5px; padding: 9px 11px; background: var(--panel); border-radius: 9px 9px 0 0; }
+  .chrome span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .45; }
+  .screen {
+    background: var(--bg); padding: 15px 15px 17px;
+    border-radius: 0 0 9px 9px; min-height: 156px;
+  }
+  .screen p { margin: 0; }
+  .h { color: var(--text); font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+  .t { color: var(--text); font-size: 12px; margin-top: 3px !important; opacity: .92; }
+  .m { color: var(--muted); font-size: 11px; margin-top: 7px !important; }
+  .row { display: flex; gap: 7px; margin-top: 12px; align-items: center; }
+  .btn {
+    background: var(--primary); color: var(--on-primary);
+    font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 6px;
+  }
+  .ghost { color: var(--muted); font-size: 11px; }
+  .code {
+    margin: 11px 0 0; padding: 7px 9px; border-radius: 6px;
+    background: var(--panel); color: var(--primary);
+    font: 10.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  figcaption { padding: 11px 14px 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  figcaption b { font-size: 13px; font-weight: 600; color: #e8e8ec; }
+  .kind { font-size: 10.5px; color: #6d6d78; padding: 1px 6px; border: 1px solid #26262d; border-radius: 3px; }
+  .nums {
+    flex-basis: 100%; font-size: 10.5px; color: #5f5f6a;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  footer { max-width: 1280px; margin: 48px auto 0; color: #55555f; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>主题画廊</h1>
+  <p>22 套 · 内置 12 套 + IP 10 套。色值取自主题数据本身，卡片是模拟界面，不是截图。底部数字是正文/次要/主色相对底色的对比度（WCAG，正文 4.5 起步，7 以上算舒适）。内置主题同时带浅色变体（跟随系统明暗切换），这里展示的是深色主视觉；IP 主题按自身明暗归类。透光橙的底色由宿主画布决定，卡片用中性底占位。</p>
+</header>
+<h2>深色与特殊</h2>
+<div class="grid">
+  <figure class="card" style="--bg:#141416;--panel:#1c1c1f;--text:#eeeeee;--muted:#929292;--primary:#F07B54;--accent:#FFF7F1;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #141416"></i>
+      <i style="background:var(--panel)" title="面板 #1c1c1f"></i>
+      <i style="background:var(--primary)" title="主色 #F07B54"></i>
+      <i style="background:var(--accent)" title="强调 #FFF7F1"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸 · 透光</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'lucent-orng';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>透光橙</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 15.9 · 次要 5.9 · 主色 6.7</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#1a1b26;--panel:#1e2030;--text:#c8d3f5;--muted:#9CA3C6;--primary:#82aaff;--accent:#ff966c;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #1a1b26"></i>
+      <i style="background:var(--panel)" title="面板 #1e2030"></i>
+      <i style="background:var(--primary)" title="主色 #82aaff"></i>
+      <i style="background:var(--accent)" title="强调 #ff966c"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'tokyonight';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>东京之夜</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 11.5 · 次要 6.9 · 主色 7.4</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#282a36;--panel:#21222c;--text:#f8f8f2;--muted:#CCD2E2;--primary:#bd93f9;--accent:#8be9fd;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #282a36"></i>
+      <i style="background:var(--panel)" title="面板 #21222c"></i>
+      <i style="background:var(--primary)" title="主色 #bd93f9"></i>
+      <i style="background:var(--accent)" title="强调 #8be9fd"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'dracula';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>德古拉</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 13.4 · 次要 9.4 · 主色 5.9</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#1F1F28;--panel:#2A2A37;--text:#DCD7BA;--muted:#BABAB6;--primary:#7E9CD8;--accent:#D27E99;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #1F1F28"></i>
+      <i style="background:var(--panel)" title="面板 #2A2A37"></i>
+      <i style="background:var(--primary)" title="主色 #7E9CD8"></i>
+      <i style="background:var(--accent)" title="强调 #D27E99"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'kanagawa';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>神奈川</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 11.3 · 次要 8.4 · 主色 5.9</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#0d1117;--panel:#010409;--text:#c9d1d9;--muted:#949DA6;--primary:#59A6FF;--accent:#39c5cf;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #0d1117"></i>
+      <i style="background:var(--panel)" title="面板 #010409"></i>
+      <i style="background:var(--primary)" title="主色 #59A6FF"></i>
+      <i style="background:var(--accent)" title="强调 #39c5cf"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'github';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>GitHub</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 12.3 · 次要 6.9 · 主色 7.5</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#2E3440;--panel:#3B4252;--text:#ECEFF4;--muted:#D4D8DE;--primary:#88C0D0;--accent:#8FBCBB;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #2E3440"></i>
+      <i style="background:var(--panel)" title="面板 #3B4252"></i>
+      <i style="background:var(--primary)" title="主色 #88C0D0"></i>
+      <i style="background:var(--accent)" title="强调 #8FBCBB"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'nord';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>北极</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 10.8 · 次要 8.7 · 主色 6.2</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#282828;--panel:#3c3836;--text:#EDDFBA;--muted:#DAD5CF;--primary:#88A99C;--accent:#8ec07c;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #282828"></i>
+      <i style="background:var(--panel)" title="面板 #3c3836"></i>
+      <i style="background:var(--primary)" title="主色 #88A99C"></i>
+      <i style="background:var(--accent)" title="强调 #8ec07c"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'gruvbox';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>Gruvbox</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 11.1 · 次要 10.1 · 主色 5.8</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#0a0a0a;--panel:#141414;--text:#eeeeee;--muted:#9F9F9F;--primary:#F07B54;--accent:#FFF7F1;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #0a0a0a"></i>
+      <i style="background:var(--panel)" title="面板 #141414"></i>
+      <i style="background:var(--primary)" title="主色 #F07B54"></i>
+      <i style="background:var(--accent)" title="强调 #FFF7F1"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'orng';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>纯橙</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 17.1 · 次要 7.5 · 主色 7.2</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#000000;--panel:#121212;--text:#FFFFFF;--muted:#A5A5A5;--primary:#B388FF;--accent:#FF4081;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #000000"></i>
+      <i style="background:var(--panel)" title="面板 #121212"></i>
+      <i style="background:var(--primary)" title="主色 #B388FF"></i>
+      <i style="background:var(--accent)" title="强调 #FF4081"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'amoled';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>AMOLED</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 21.0 · 次要 8.5 · 主色 7.9</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#0a0e0a;--panel:#0e130d;--text:#62ff94;--muted:#8ca391;--primary:#2eff6a;--accent:#c770ff;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #0a0e0a"></i>
+      <i style="background:var(--panel)" title="面板 #0e130d"></i>
+      <i style="background:var(--primary)" title="主色 #2eff6a"></i>
+      <i style="background:var(--accent)" title="强调 #c770ff"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'matrix';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>黑客帝国</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 15.0 · 次要 7.2 · 主色 14.5</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#2d353b;--panel:#333c43;--text:#D9CEB5;--muted:#BEC3BD;--primary:#a7c080;--accent:#d699b6;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #2d353b"></i>
+      <i style="background:var(--panel)" title="面板 #333c43"></i>
+      <i style="background:var(--primary)" title="主色 #a7c080"></i>
+      <i style="background:var(--accent)" title="强调 #d699b6"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'everforest';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>常青森林</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 8.0 · 次要 7.0 · 主色 6.2</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#191724;--panel:#1f1d2e;--text:#e0def4;--muted:#A6A4B5;--primary:#9ccfd8;--accent:#ebbcba;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #191724"></i>
+      <i style="background:var(--panel)" title="面板 #1f1d2e"></i>
+      <i style="background:var(--primary)" title="主色 #9ccfd8"></i>
+      <i style="background:var(--accent)" title="强调 #ebbcba"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'rosepine';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>玫瑰松林</b>
+      <span class="kind">内置</span>
+      <span class="nums">正文 13.4 · 次要 7.2 · 主色 10.4</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#151112;--panel:#231B19;--text:#C2BFB0;--muted:#A7B4BC;--primary:#FBF405;--accent:#FBF405;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #151112"></i>
+      <i style="background:var(--panel)" title="面板 #231B19"></i>
+      <i style="background:var(--primary)" title="主色 #FBF405"></i>
+      <i style="background:var(--accent)" title="强调 #FBF405"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'cyberpunk-2077';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>赛博朋克2077</b>
+      <span class="kind">IP · 深色</span>
+      <span class="nums">正文 10.1 · 次要 8.8 · 主色 16.1</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#0B223B;--panel:#102A45;--text:#EEEEEC;--muted:#BABAB8;--primary:#CAA654;--accent:#CAA654;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #0B223B"></i>
+      <i style="background:var(--panel)" title="面板 #102A45"></i>
+      <i style="background:var(--primary)" title="主色 #CAA654"></i>
+      <i style="background:var(--accent)" title="强调 #CAA654"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'harry-potter';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>哈利波特</b>
+      <span class="kind">IP · 深色</span>
+      <span class="nums">正文 13.8 · 次要 8.3 · 主色 7.0</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#151419;--panel:#111B3E;--text:#D5D8DE;--muted:#CEBEBD;--primary:#BB96F5;--accent:#BB96F5;--on-primary:#111111">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #151419"></i>
+      <i style="background:var(--panel)" title="面板 #111B3E"></i>
+      <i style="background:var(--primary)" title="主色 #BB96F5"></i>
+      <i style="background:var(--accent)" title="强调 #BB96F5"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'evangelion';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>新世纪福音战士</b>
+      <span class="kind">IP · 深色</span>
+      <span class="nums">正文 12.8 · 次要 10.2 · 主色 7.7</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#0C0C10;--panel:#252529;--text:#EEEEF4;--muted:#BDBDC3;--primary:#D32B28;--accent:#D32B28;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #0C0C10"></i>
+      <i style="background:var(--panel)" title="面板 #252529"></i>
+      <i style="background:var(--primary)" title="主色 #D32B28"></i>
+      <i style="background:var(--accent)" title="强调 #D32B28"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'marvel';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>漫威</b>
+      <span class="kind">IP · 深色</span>
+      <span class="nums">正文 16.9 · 次要 10.4 · 主色 3.9</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#08122B;--panel:#04133A;--text:#CFE2E8;--muted:#BDC1C2;--primary:#D70A2B;--accent:#D70A2B;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #08122B"></i>
+      <i style="background:var(--panel)" title="面板 #04133A"></i>
+      <i style="background:var(--primary)" title="主色 #D70A2B"></i>
+      <i style="background:var(--accent)" title="强调 #D70A2B"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'transformers';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>变形金刚</b>
+      <span class="kind">IP · 深色</span>
+      <span class="nums">正文 13.9 · 次要 10.2 · 主色 3.5</span>
+    </figcaption>
+  </figure>
+</div>
+<h2>浅色</h2>
+<div class="grid">
+  <figure class="card" style="--bg:#FFFFFF;--panel:#FBE6EF;--text:#231815;--muted:#40404A;--primary:#C8152D;--accent:#C8152D;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #FFFFFF"></i>
+      <i style="background:var(--panel)" title="面板 #FBE6EF"></i>
+      <i style="background:var(--primary)" title="主色 #C8152D"></i>
+      <i style="background:var(--accent)" title="强调 #C8152D"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'hello-kitty';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>HelloKitty</b>
+      <span class="kind">IP · 浅色</span>
+      <span class="nums">正文 17.3 · 次要 10.2 · 主色 5.8</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#F5F9FF;--panel:#EFF5FF;--text:#1D100A;--muted:#4F4540;--primary:#C7280E;--accent:#C7280E;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #F5F9FF"></i>
+      <i style="background:var(--panel)" title="面板 #EFF5FF"></i>
+      <i style="background:var(--primary)" title="主色 #C7280E"></i>
+      <i style="background:var(--accent)" title="强调 #C7280E"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'mario';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>超级马里奥</b>
+      <span class="kind">IP · 浅色</span>
+      <span class="nums">正文 17.6 · 次要 8.8 · 主色 5.3</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#EFF9FF;--panel:#D0EFFF;--text:#1A1617;--muted:#202E42;--primary:#135F7B;--accent:#135F7B;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #EFF9FF"></i>
+      <i style="background:var(--panel)" title="面板 #D0EFFF"></i>
+      <i style="background:var(--primary)" title="主色 #135F7B"></i>
+      <i style="background:var(--accent)" title="强调 #135F7B"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'doraemon';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>哆啦A梦</b>
+      <span class="kind">IP · 浅色</span>
+      <span class="nums">正文 16.8 · 次要 12.8 · 主色 6.7</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#F4E9D4;--panel:#E9DEC3;--text:#402C27;--muted:#553E38;--primary:#2A3B6B;--accent:#2A3B6B;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #F4E9D4"></i>
+      <i style="background:var(--panel)" title="面板 #E9DEC3"></i>
+      <i style="background:var(--primary)" title="主色 #2A3B6B"></i>
+      <i style="background:var(--accent)" title="强调 #2A3B6B"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'genshin';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>原神</b>
+      <span class="kind">IP · 浅色</span>
+      <span class="nums">正文 10.9 · 次要 8.2 · 主色 9.0</span>
+    </figcaption>
+  </figure>
+  <figure class="card" style="--bg:#FAF8EF;--panel:#EEEEE0;--text:#1E371D;--muted:#2E4832;--primary:#204A5D;--accent:#204A5D;--on-primary:#ffffff">
+    <div class="swatch">
+      <i style="background:var(--bg)" title="底色 #FAF8EF"></i>
+      <i style="background:var(--panel)" title="面板 #EEEEE0"></i>
+      <i style="background:var(--primary)" title="主色 #204A5D"></i>
+      <i style="background:var(--accent)" title="强调 #204A5D"></i>
+    </div>
+    <div class="stage">
+      <div class="chrome"><span></span><span></span><span></span></div>
+      <div class="screen">
+        <p class="h">设置</p>
+        <p class="t">外观与壁纸</p>
+        <p class="m">跟随系统 · 上次同步于 2 分钟前</p>
+        <div class="row">
+          <span class="btn">保存</span>
+          <span class="ghost">取消</span>
+        </div>
+        <pre class="code">const theme = 'zelda';</pre>
+      </div>
+    </div>
+    <figcaption>
+      <b>塞尔达传说</b>
+      <span class="kind">IP · 浅色</span>
+      <span class="nums">正文 12.2 · 次要 9.4 · 主色 9.0</span>
+    </figcaption>
+  </figure>
+</div>
+<footer>生成命令：node docs/_gallery.mjs —— 数据源 docs/src/02-theme-data.js</footer>
+</body>
+</html>

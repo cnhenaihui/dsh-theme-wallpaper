@@ -267,7 +267,7 @@ export function loadPlugin(options = {}) {
   });
 
   // mock ctx
-  const calls = { overrideTokens: [], setTheme: [], setFontFamily: [], on: [], slotRegistrations: [] };
+  const calls = { overrideTokens: [], overrideDisposed: [], setTheme: [], setFontFamily: [], on: [], slotRegistrations: [] };
   const layers = new Map();
   let seq = 0;
 
@@ -296,7 +296,12 @@ export function loadPlugin(options = {}) {
       }
       calls.overrideTokens.push({ source, tokens: JSON.parse(JSON.stringify(tokens)), seq: seq++ });
       layers.set(source, tokens);
-      return () => { layers.delete(source); };
+      // 撤销也要记账：宿主的 disposer 会 publish() 一次，多撤一次就多一轮全页重算。
+      // 切主题的性能契约靠这个计数来钉（见 _perf_switch.mjs）。
+      return () => {
+        calls.overrideDisposed.push({ source, seq: seq });
+        layers.delete(source);
+      };
     },
   };
 

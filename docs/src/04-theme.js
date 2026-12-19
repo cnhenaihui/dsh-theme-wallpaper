@@ -192,11 +192,18 @@
       };
     }
 
-    function disposeThemeLayer() {
+    // 只撤令牌层，不碰 <style>。
+    // 切主题时不需要调用它 —— 宿主 overrideTokens 的同 source 语义是「覆盖并重排」，
+    // 先撤销再注册会多出一次 publish，也就多一轮全页样式重算。
+    function disposeThemeTokens() {
       if (themeDispose) {
         try { themeDispose(); } catch (e) { /* 宿主已卸载 */ }
         themeDispose = null;
       }
+    }
+
+    function disposeThemeLayer() {
+      disposeThemeTokens();
       if (themeStyleEl) {
         if (themeStyleEl.parentNode) themeStyleEl.parentNode.removeChild(themeStyleEl);
         themeStyleEl = null;
@@ -212,21 +219,42 @@
      *     顺带也写了 body{--dsw-*}，会被宿主 inline 的同名变量压掉，无害。
      */
     function applyTheme() {
-      disposeThemeLayer();
       const render = renderTheme(state.theme);
       if (!render || !ctx) return;
 
-      if (render.css && typeof document !== 'undefined') {
-        const style = document.createElement('style');
-        style.setAttribute(STYLE_ATTR, state.theme);
-        style.textContent = render.css;
-        document.head.appendChild(style);
-        themeStyleEl = style;
+      // —— <style>：复用同一个元素，只换内容 ——
+      // 原来是 removeChild + createElement + appendChild。那样浏览器会丢掉这张表的
+      // 解析结果，7~9KB 规则重新解析一遍并让全页样式失效重算。切主题时用户看到的
+      // 卡顿有一半来自这里。改成同一个元素上换 textContent：规则集仍在同一张表里，
+      // 只需要为新内容建立索引，旧规则随文本一起被替换掉。
+      if (typeof document !== 'undefined') {
+        const css = render.css || '';
+        if (css) {
+          if (!themeStyleEl) {
+            themeStyleEl = document.createElement('style');
+            themeStyleEl.setAttribute(STYLE_ATTR, state.theme);
+            document.head.appendChild(themeStyleEl);
+          }
+          if (themeStyleEl.textContent !== css) themeStyleEl.textContent = css;
+          if (themeStyleEl.getAttribute(STYLE_ATTR) !== state.theme) {
+            themeStyleEl.setAttribute(STYLE_ATTR, state.theme);
+          }
+        } else if (themeStyleEl) {
+          // 'system' 与没有元素级规则的主题：必须清空，
+          // 否则上一套的 strong/em/blockquote 配色还挂在页面上。
+          if (themeStyleEl.textContent) themeStyleEl.textContent = '';
+          themeStyleEl.setAttribute(STYLE_ATTR, state.theme);
+        }
       }
 
       const names = Object.keys(render.tokens);
       if (names.length) {
+        // 同 source 再调即覆盖并重排（宿主 overrideTokens 的文档写明的语义），
+        // 旧 disposer 自动失效，所以这里直接覆盖引用、不先撤销。
         themeDispose = ctx.theme.overrideTokens(SOURCE_THEME, render.tokens);
+      } else {
+        // 'system' 一套令牌都不写：必须真的撤掉，否则上一套的令牌还压着宿主。
+        disposeThemeTokens();
       }
     }
 
@@ -243,12 +271,19 @@
      * 「这个主题下的底色」。默认顺序下它读的是宿主底色 —— 对透光橙正好等价。
      */
     function reapplyLayers() {
-      if (state.bgIgnoreTheme) {
-        applyTheme();
-        bgApplySurface();
-      } else {
-        bgApplySurface();
-        applyTheme();
+      // 整段持有 busy 计数：期间 overrideTokens 引发的 theme/change 都算自己造成的，
+      // 由调用方在末尾统一 notify 一次，不在这里重复触发设置页重渲染。
+      layersBusy += 1;
+      try {
+        if (state.bgIgnoreTheme) {
+          applyTheme();
+          bgApplySurface();
+        } else {
+          bgApplySurface();
+          applyTheme();
+        }
+      } finally {
+        layersBusy -= 1;
       }
     }
 

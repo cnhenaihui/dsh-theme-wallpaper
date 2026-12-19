@@ -166,6 +166,15 @@ window.__ModuleLoader__.load({
     let themeDispose = null;
     let themeStyleEl = null;
     let listeners = [];
+    // 插件自己正在装 token 层时置 >0（reapplyLayers / bgApplySurface 全程持有）。
+    //
+    // 为什么需要这个计数：宿主的 overrideTokens() 每次调用和撤销都会 publish()，
+    // 也就是发一次 theme/change。切一套主题会重装两层（壁纸层 + 主题层），
+    // 于是宿主连发两次 theme/change。如果监听器把它们都当成「用户改了明暗」
+    // 去重渲染设置页，一次点击就要渲染整页（62 个主题芯片 + 壁纸图库）三遍，
+    // 主线程被占满 —— 这就是切主题「卡住」的直接原因。
+    // 计数期间一律跳过：这次变更是自己引起的，调用方（setTheme）末尾会统一通知一次。
+    let layersBusy = 0;
     let state = {
       // 主题 id：37 套内置 + 25 套 IP 预置的任意一个，或 'system'（跟随宿主）。
       // 默认「透光橙」—— 它把画布交给宿主，是唯一能和壁纸共存的主题。
@@ -216,6 +225,62 @@ window.__ModuleLoader__.load({
       return ipPresetIds().indexOf(id) >= 0;
     }
 
+    // —— 主题合并映射（2.3.0）——
+    // 主题库从 62 套收到 24 套：原来「看着像同一个」的簇，每簇只留一个代表
+    // （选谁见 docs/_prune_themes.mjs 的白名单与理由）。这里记的是「被收掉的
+    // 那套归到了哪里」——
+    // 用户升级后原来选的主题不会突然跳回默认，而是落到精选集里最接近的那一套。
+    // 判据按底色色温 + 主色色相 + 气质，不按名字像不像。
+    const THEME_MERGE = {
+      // 深黑 / 纯黑系
+      aura: 'amoled',            // 近黑 + 紫，和 amoled 同一格
+      vercel: 'amoled',          // 纯黑 + 亮蓝，格子被 amoled 占了
+      // 深蓝 / 蓝紫编辑器系（这一簇原来挤了 19 套）
+      ayu: 'tokyonight',
+      carbonfox: 'tokyonight',
+      cobalt2: 'tokyonight',
+      material: 'tokyonight',
+      nightowl: 'tokyonight',
+      'one-dark': 'tokyonight',
+      onedarkpro: 'tokyonight',
+      palenight: 'tokyonight',
+      solarized: 'github',       // 中性偏蓝，github 更稳
+      catppuccin: 'tokyonight',  // 删于第二轮：与 tokyonight ΔE 5.9
+      'catppuccin-frappe': 'tokyonight',
+      'catppuccin-macchiato': 'tokyonight',
+      mercury: 'tokyonight',
+      cursor: 'nord',            // 青灰素面
+      // 暖橙深色系
+      'oc-2': 'orng',
+      opencode: 'orng',
+      flexoki: 'orng',           // 删于第二轮：与 orng ΔE 6.2
+      vesper: 'orng',
+      monokai: 'orng',
+      zenburn: 'gruvbox',        // 低饱和暖灰
+      // 紫
+      shadesofpurple: 'dracula',
+      synthwave84: 'dracula',    // 紫底霓虹，dracula 是同一格子里更耐看的那个
+      // 绿
+      'osaka-jade': 'everforest',
+      // 白底 / 浅色
+      disney: 'genshin',
+      'dragon-ball': 'genshin',
+      naruto: 'genshin',
+      lego: 'mario',
+      'one-piece': 'mario',
+      'sailor-moon': 'hello-kitty',
+      kuromi: 'hello-kitty',
+      'dc-comics': 'harry-potter',
+      // IP 同系列合并到保留的那一版
+      'evangelion-day': 'evangelion',
+      'genshin-night': 'genshin',
+      'mario-night': 'marvel',
+      'naruto-night': 'orng',
+      pokemon: 'cyberpunk-2077',  // 深灰 + 亮黄
+      'star-wars': 'marvel',
+      ultraman: 'marvel',
+    };
+
     // IP 预置的 id 列表（容器键是 ip_xxx，对外 id 是连字符形式）。
     // 每次重建是 25 次属性读取，比维护一份静态名单更不容易漂移。
     let ipPresetIdCache = null;
@@ -248,13 +313,17 @@ window.__ModuleLoader__.load({
       // 迁移：1.x 存的是 accent / base / emphasis / syntax / 字体 / 行高等字段，
       // 2.0 只剩主题 + 壁纸。旧字段一律丢弃，不猜测用户意图 —— 那些功能已经不存在了。
       //
-      // 唯一的例外是主题：1.4+ 的基调 'opencode' 对应的就是现在的 oc-2 主题，
-      // 用户当时看到的灰阶界面能原样接上，不会升级后突然变样。
+      // 主题要小心处理，分三层兜底：
+      //  1. 还认得的 id 直接用；
+      //  2. 2.3.0 合并掉的 id，映射到精选集里最接近的一套（THEME_MERGE）；
+      //  3. 1.4 时代的字符串基调 'opencode'，落到 orng（同为暖橙家族的不透明版）。
       let theme = 'lucent-orng';
       if (isKnownTheme(parsed.theme)) {
         theme = parsed.theme;
+      } else if (typeof parsed.theme === 'string' && THEME_MERGE[parsed.theme]) {
+        theme = THEME_MERGE[parsed.theme];
       } else if (parsed.base === 'opencode') {
-        theme = 'oc-2';
+        theme = 'orng';
       } else if (parsed.base === 'night') {
         theme = 'lucent-orng';
       }
@@ -282,3 +351,4 @@ window.__ModuleLoader__.load({
         try { fn(); } catch (e) { /* 忽略 */ }
       }
     }
+

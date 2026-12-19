@@ -42,6 +42,11 @@ const forbidden = [
   ['控件层 alpha 仍被写入', /bgSetVar\('--ios-bg-layer1-alpha',\s*[^n]/],
   ['容器 alpha 仍被写入', /bgSetVar\('--ios-bg-container-alpha',\s*[^n]/],
   ['分档函数仍存在', /\bbgDepthRank\b|\bbgContainerAlpha\b/],
+  // 启动过渡层（2.2.0 加的，2.3.0 已移除）。三条一起查：
+  // 它当初在桌面端从未生效，留着只会让人以为有这个功能。
+  ['启动层快照键残留', /dsh-theme-wallpaper:boot/],
+  ['启动层开关函数残留', /\bsetBootEnabled\b|\bbootPersistMode\b|\bbootPersistSnapshot\b/],
+  ['启动层界面残留', /启动过渡画面/],
 ];
 
 let bad = 0;

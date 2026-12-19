@@ -446,22 +446,67 @@
       bgDiag.layers = '';
     }
 
+    /**
+     * 读宿主主题里某个令牌的**原始值**（不含任何覆盖层）。
+     *
+     * 为什么需要它：bgApplySurface() 要把「宿主底色」包进 color-mix，而插件自己
+     * 写的 color-mix 又会成为下一次 getComputedStyle 读到的值。原来的解法是
+     * 「先撤掉自己的层再读」，代价是每次切主题都让底色令牌失效一瞬 —— 令牌一失效，
+     * 引用它的整棵子树全都要重算样式，写完再算一次。用户感觉到的「卡一下」
+     * 主要来自这里，不是主题渲染本身（实测单套渲染只要 3~7ms）。
+     *
+     * snapshot 里的 themes 是宿主注册的原始定义（composeActive 之前），
+     * 取它既准确又不需要动自己的层，也不受自己写的值污染。
+     */
+    function bgHostBaseToken(name) {
+      try {
+        const snap = ctx && ctx.theme && ctx.theme.getTheme ? ctx.theme.getTheme() : null;
+        if (!snap || !snap.active || !Array.isArray(snap.themes)) return '';
+        const id = snap.active.id;
+        let def = null;
+        for (const t of snap.themes) {
+          if (t && t.id === id) { def = t; break; }
+        }
+        const tokens = def && def.tokens;
+        if (!tokens) return '';
+        const value = tokens[name];
+        return typeof value === 'string' ? value.trim() : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
     function bgApplySurface() {
       if (typeof document === 'undefined' || !ctx || !ctx.theme || !document.body) return;
       if (bgSurfaceBusy) return;
       bgSurfaceBusy = true;
+      layersBusy += 1;
       try {
-        // 先撤掉自己的层，才能读到「不含自己」的真实底色
-        bgDisposeSurface();
+        // 只有「确实不该有壁纸」时才撤层。切主题不撤 —— 撤层会让两个底色令牌
+        // 同时失效，引用它们的整棵子树先重算一次样式，紧接着写回再算一次，
+        // 视觉上就是切换时的一顿。
         if (!state.bg.enabled || !bgImages.length) {
+          bgDisposeSurface();
           bgDiag.surface = state.bg.enabled ? '有开关但图库为空' : '未启用';
           return;
         }
         const body = document.body;
-        const computed = getComputedStyle(body);
-        const readVar = (name) => (computed.getPropertyValue(name) || '').trim();
-        const rawBase = readVar('--dsw-alias-bg-base');
-        const rawSide = readVar('--dsw-specific-sidebar-fill');
+        // 三级取源，按可靠度排序（缘由见 bgHostBaseToken）：
+        //  1. 宿主 snapshot 里的原始定义 —— 最准，完全不用动自己的层
+        //  2. body 上自己存的 --ios-bg-*-raw —— 上一轮算出的干净值
+        //  3. getComputedStyle —— 前两者都拿不到时才兜底
+        const ownBase = (body.style.getPropertyValue('--ios-bg-base-raw') || '').trim();
+        const ownSide = (body.style.getPropertyValue('--ios-bg-side-raw') || '').trim();
+        let rawBase = bgHostBaseToken('--dsw-alias-bg-base');
+        let rawSide = bgHostBaseToken('--dsw-specific-sidebar-fill');
+        if (!rawBase) rawBase = ownBase;
+        if (!rawSide) rawSide = ownSide;
+        if (!rawBase || !rawSide) {
+          const computed = getComputedStyle(body);
+          const readVar = (name) => (computed.getPropertyValue(name) || '').trim();
+          if (!rawBase) rawBase = readVar('--dsw-alias-bg-base');
+          if (!rawSide) rawSide = readVar('--dsw-specific-sidebar-fill');
+        }
         if (!rawBase && !rawSide) {
           bgDiag.surface = '读不到底色令牌';
           // 首屏 presenter 可能还没投影完，稍后补一次。
@@ -524,11 +569,13 @@
           + (notes.length ? '（' + notes.join('，') + '）' : '');
         // 双保险：同时进 snapshot，两者值相同，谁赢结果都一样
         try {
+          // 同 source 再调即覆盖并重排，不需要先撤销 —— 撤销会多一次 publish。
           bgSurfaceDispose = ctx.theme.overrideTokens(BG_SOURCE, tokens);
         } catch (e) {
           console.error('[dsh-theme-wallpaper] 背景透出层覆盖失败（CSS 路径仍然有效）:', e);
         }
       } finally {
+        layersBusy -= 1;
         bgSurfaceBusy = false;
       }
     }

@@ -56,6 +56,24 @@ const LAYERS = [
     script: path.join(ROOT, 'docs', '_scenario.mjs'),
     args: [],
   },
+  {
+    id: 'bundle',
+    title: '产物内容检查',
+    script: path.join(ROOT, 'docs', '_check_bundle.mjs'),
+    args: [],
+  },
+  {
+    id: 'perf',
+    title: '切主题性能契约',
+    script: path.join(ROOT, 'docs', '_perf_switch.mjs'),
+    args: [],
+  },
+  {
+    id: 'merge',
+    title: '主题合并映射一致性',
+    script: path.join(ROOT, 'docs', '_merge_check.mjs'),
+    args: [],
+  },
 ];
 
 const t0 = Date.now();

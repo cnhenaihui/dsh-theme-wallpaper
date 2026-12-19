@@ -39,7 +39,7 @@ function ge(name, actual, expected) {
 // 不走 loadPlugin：引擎在 factory 内部，从外面够不着。
 function loadEngine() {
   const source = fs.readFileSync(CLIENT, 'utf8');
-  const start = source.indexOf('    // 主题数据（62 套');
+  const start = source.indexOf('    // 主题数据（');
   const end = source.indexOf('    // —— 主题引擎的模块引用 ——');
   if (start < 0 || end < 0) throw new Error('找不到主题数据/引擎段');
   const body = source.slice(start, end);
@@ -59,11 +59,19 @@ const GROUPING = engine.__mods['grouping'];
 {
   const builtinCount = Object.keys(engine.THEMES).length;
   const ipCount = Object.keys(engine.IP_PRESETS).length;
-  eq('T1 内置主题 37 套', builtinCount, 37);
-  eq('T2 IP 预置 25 套', ipCount, 25);
+  // 数量用下限 + 「表间一致」来守：2.3.0 把主题库从 62 套精选到 24 套，
+  // 写死定值会让每次调整主题库都要改测试。真正的风险是数据段删了、
+  // 名字表却没删（或反过来），所以这里比对的是两张表的键集。
+  ge('T1 内置主题至少 10 套', builtinCount, 10);
+  ge('T2 IP 预置至少 5 套', ipCount, 5);
   ok('T3 透光橙在册', Object.prototype.hasOwnProperty.call(engine.THEMES, 'lucent-orng'));
-  ok('T4 中文名表 38 条', Object.keys(engine.THEME_ZH).length === 38);
-  ok('T5 英文名表 38 条', Object.keys(engine.THEME_EN).length === 38);
+  const expectNameKeys = Object.keys(engine.THEMES).concat(['system']).sort().join(',');
+  ok('T4 中文名表恰好覆盖内置主题 + system',
+    Object.keys(engine.THEME_ZH).sort().join(',') === expectNameKeys,
+    '实际 ' + Object.keys(engine.THEME_ZH).length + ' 条');
+  ok('T5 英文名表恰好覆盖内置主题 + system',
+    Object.keys(engine.THEME_EN).sort().join(',') === expectNameKeys,
+    '实际 ' + Object.keys(engine.THEME_EN).length + ' 条');
 
   // 全量构建：每套主题都要能产出令牌与 CSS，且令牌值全是 {light,dark} 双字符串
   // （宿主 validateOverrides 的硬要求，裸字符串会抛教学错误）。
@@ -167,7 +175,7 @@ const GROUPING = engine.__mods['grouping'];
   const groups = GROUPING.themeGroups('light');
   eq('T19 分组数 8', groups.length, 8);
   const total = groups.reduce((n, g) => n + g.themes.length, 0);
-  eq('T20 分组覆盖 38 套（37 + system）', total, 38);
+  eq('T20 分组覆盖全部内置主题 + system', total, builtinCount + 1);
   ok('T21 透光橙落在 transparent 组',
     groups.some((g) => g.name === 'transparent' && g.themes.some((t) => t.name === 'lucent-orng')));
 
@@ -314,7 +322,8 @@ const GROUPING = engine.__mods['grouping'];
   // 基线证明：修复前确实大面积不达标（上游 250/636 的抽样口径更宽，这里只算 13 槽）
   ge('C1 修复前存在不达标（证明这层必要）', beforeBad, 20);
   eq('C2 修复后 0 条不达标', afterBad, 0);
-  ok('C3 全部 13 槽 × 37 套 × 2 外观都被判定', afterTotal === beforeTotal && afterTotal > 800,
+  ok('C3 全部 13 槽 × 每套主题 × 双外观都被判定',
+    afterTotal === beforeTotal && afterTotal >= Object.keys(engine.THEMES).length * 13,
     '判定 ' + afterTotal + ' 条');
   ok('C4 不达标的才被改（改动面收敛）', changedThemes.size > 0 && changedThemes.size < 74,
     '改动了 ' + changedThemes.size + ' 个主题/外观组合');
@@ -594,7 +603,9 @@ function lastOf(calls, source) {
   ok('U4 主题芯片网格存在', classes.has('ios-thm-tgrid'));
   ok('U5 忽略主题背景开关存在', labels.includes('忽略主题背景'));
   ok('U6 壁纸卡片存在', labels.includes('背景图'));
-  ok('U7 主题芯片 63 个（37 内置 + system + 25 IP）', chipCount === 63, '实际 ' + chipCount);
+  const expectChips = Object.keys(engine.THEMES).length + Object.keys(engine.IP_PRESETS).length + 1;
+  ok('U7 主题芯片数 = 内置 + IP + 跟随系统', chipCount === expectChips,
+    '实际 ' + chipCount + '，期望 ' + expectChips);
   ok('U8 分组标题存在', classes.has('ios-thm-group-name'));
 
   // 每个芯片都要有可读名称，不能出现 undefined / 空串
@@ -653,7 +664,7 @@ function lastOf(calls, source) {
       if (node.props['aria-checked'] === true) checkedChips += 1;
     }
   });
-  ok('U15 芯片报 radio 语义', radioChips === 63, 'radio 芯片 ' + radioChips);
+  ok('U15 芯片报 radio 语义', radioChips === chipCount, 'radio 芯片 ' + radioChips + ' / 共 ' + chipCount);
   ok('U16 只有一个芯片被标记为选中', checkedChips === 1, '选中数 ' + checkedChips);
   ok('U17 主题网格报 radiogroup 语义', classes.has('ios-thm-tgrid')
     && (() => {
@@ -696,6 +707,15 @@ function lastOf(calls, source) {
     ok('U27 预设不再写已废弃的 depth 字段', saved.bg.depth === undefined,
       String(saved.bg.depth));
   }
+
+  // 启动过渡层曾经在这里测过（U28–U36），2.3.0 已整体移除。
+  // 留这条反向断言：确认它真的不在设置页里了，防止有人照着旧文档加回来。
+  ok('U28 不再有启动过渡画面开关', !labels.includes('启动过渡画面'));
+  let staleBootSwitch = null;
+  a.walk(page, (node) => {
+    if (node.type === 'button' && node.props['aria-label'] === '启动过渡画面') staleBootSwitch = node;
+  });
+  ok('U29 也找不到对应的开关按钮', !staleBootSwitch);
 }
 
 // —— 输出 ——

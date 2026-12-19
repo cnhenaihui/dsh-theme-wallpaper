@@ -52,10 +52,16 @@ const { COLOR_SLOTS } = __mods['map-dsh'];
 
 console.log('\n[1] 数据完整性');
 const themeIds = Object.keys(THEMES);
-ok('内置主题 37 套', themeIds.length === 37, `实际 ${themeIds.length}`);
-ok('IP 预置 25 套', Object.keys(IP_PRESETS).length === 25, `实际 ${Object.keys(IP_PRESETS).length}`);
-ok('中文名 38 条（含 system）', Object.keys(THEME_ZH).length === 38, `实际 ${Object.keys(THEME_ZH).length}`);
-ok('英文名 38 条（含 system）', Object.keys(THEME_EN).length === 38, `实际 ${Object.keys(THEME_EN).length}`);
+// 数量断言故意写成下限而非定值：2.3.0 把主题库从 62 套精选到 24 套，
+// 硬编码定值会让每次主题库调整都要改测试，久了就没人改了。
+// 真正要守的是「注册表与名字表一致」—— 那才是删数据时会露馅的地方。
+ok('内置主题至少 10 套', themeIds.length >= 10, `实际 ${themeIds.length}`);
+ok('IP 预置至少 5 套', Object.keys(IP_PRESETS).length >= 5, `实际 ${Object.keys(IP_PRESETS).length}`);
+const expectNameKeys = themeIds.concat(['system']).sort().join(',');
+ok('中文名恰好覆盖内置主题 + system', Object.keys(THEME_ZH).sort().join(',') === expectNameKeys,
+  `实际 ${Object.keys(THEME_ZH).length} 条`);
+ok('英文名恰好覆盖内置主题 + system', Object.keys(THEME_EN).sort().join(',') === expectNameKeys,
+  `实际 ${Object.keys(THEME_EN).length} 条`);
 ok('透光橙在册', !!THEMES['lucent-orng']);
 
 console.log('\n[2] 全量解析：每套主题两套外观都不能报错');
