@@ -10,7 +10,7 @@ DeepSeek Harness 的配色主题与壁纸插件。通过 `ctx.theme.overrideToke
 
 ## Features / 功能
 
-- **62 colour themes / 62 套配色主题** — 37 built-in themes plus 25 IP presets, grouped by hue family (warm, yellow-green, teal, cyan-blue, cool-blue, violet, translucent, special) with the IP presets in their own group. Each theme carries a full Markdown and syntax-highlight palette, so headings, bold, italics, links, inline code, blockquotes and every code token get a colour of their own instead of the host's fixed hex values. 37 套内置主题 + 25 套 IP 预置，按色系分组（暖色/黄绿/青绿/青蓝/冷蓝/蓝紫/透光/特殊），IP 预置单列一组。每套主题都自带完整的 Markdown 与语法高亮配色，标题、加粗、斜体、链接、行内代码、引用块和每一种代码 token 都有自己的颜色，不再是宿主写死的固定值。
+- **22 colour themes / 22 套配色主题** — 12 built-in themes plus 10 IP presets, grouped by hue family with the IP presets in their own group. Each theme carries a full Markdown and syntax-highlight palette, so headings, bold, italics, links, inline code, blockquotes and every code token get a colour of their own instead of the host's fixed hex values. 12 套内置主题 + 10 套 IP 预置，按色系分组，IP 预置单列一组。每套主题都自带完整的 Markdown 与语法高亮配色，标题、加粗、斜体、链接、行内代码、引用块和每一种代码 token 都有自己的颜色，不再是宿主写死的固定值。
 - **Current theme is marked / 当前主题有勾选标记** — the active theme chip carries a filled ✓ badge, a brand-coloured ring, a tinted background and a heavier font weight. Four signals rather than one, so the selection stays identifiable on low-contrast themes and for colour-blind users. The chip row is exposed as a `radiogroup` with `role="radio"` + `aria-checked`. 当前主题的芯片带一个实心 ✓ 勾、品牌色描边、浅色底与加粗字重。四重信号而不是单靠颜色，弱对比主题与色觉障碍用户也能认出。整组芯片以 `radiogroup` + `role="radio"` + `aria-checked` 暴露给辅助技术。
 - **Translucent themes / 透光主题** — themes whose background slots are `transparent` (Lucent Orange `lucent-orng` is the flagship) hand the canvas to the host, so a wallpaper shows through and the whole window takes on a tinted-glass look. 背景槽为 `transparent` 的主题（代表是透光橙 `lucent-orng`）把画布交给宿主，壁纸因此透出来，整窗呈现着色玻璃的观感。
 - **Contrast repair / 对比度修复** — upstream ships 250 of 636 semantic colour pairs below 4.5:1 (some at 1.00:1, where bold text is literally the same colour as body text). This plugin pushes only the failing colours along the black/white axis until they clear 4.5:1, leaving passing colours byte-identical and preserving each theme's hue. 上游有 250/636 组语义色对比度低于 4.5:1（最低 1.00:1，加粗与正文同色）。本插件只把不达标的色沿黑白方向推到 4.5:1，达标的色一个字节都不动，色相保持不变。
@@ -24,8 +24,6 @@ DeepSeek Harness 的配色主题与壁纸插件。通过 `ctx.theme.overrideToke
 Everything is applied through the host's theme token layer plus a small injected stylesheet for elements the token layer cannot reach (`strong`, `em`, `blockquote`, `hr`, `a`, inline `code`), so it composes with the host's own light/dark handling rather than replacing it. Typography and font families are left entirely to the host's *Settings → General → Appearance*.
 
 全部效果都走宿主主题令牌层，另加一张小样式表兜住令牌层管不到的元素（`strong`、`em`、`blockquote`、`hr`、`a`、行内 `code`），因此与宿主自己的明暗处理叠加而非替换。排版与字体族完全交给宿主的「设置 → 通用 → 外观」。
-
-## How the wallpaper shows through / 壁纸怎么透出来
 
 ## How the wallpaper shows through / 壁纸怎么透出来
 
@@ -97,9 +95,13 @@ To upgrade, remove the old entry from the profile's `package.json` (`dependencie
 
 ## Configuration / 配置
 
-All options live in DeepSeek Harness settings under **Appearance & Wallpaper**. Changes apply live; the plugin's overrides are removed cleanly when it is disabled or unmounted.
+The entry lives in the **left sidebar's main navigation** as a row named 外观与壁纸 (a separate main panel, not a settings page). Since 2.4.0 it is registered on `sidebar.panellist` + `main` instead of `settings.section`.
 
-所有选项都在 DeepSeek Harness 设置的「外观与壁纸」里。修改即时生效；停用或卸载时插件叠加的令牌层与样式表会被干净地移除。
+入口在**左侧栏主导航**里有一行「外观与壁纸」（独立 main 面板，不在设置页里）。2.4.0 起改在 `sidebar.panellist` + `main` 两个槽上注册，不再占用 `settings.section`。
+
+Changes apply live; the plugin's overrides are removed cleanly when it is disabled or unmounted.
+
+修改即时生效；停用或卸载时插件叠加的令牌层与样式表会被干净地移除。
 
 ## Requirements / 要求
 
@@ -112,7 +114,7 @@ All options live in DeepSeek Harness settings under **Appearance & Wallpaper**. 
 
 ```bash
 node docs/_assemble.mjs          # assemble client.js (--check validates only)
-node test/run-all.mjs            # 5 layers, 165 assertions
+node test/run-all.mjs            # 7 layers, 206 assertions
 node test/run-all.mjs --mutation # extra mutation pass (temporarily edits sources, restores)
 node docs/_render_page.mjs       # render 8 preview pages to docs/_page-*.html
 ```
@@ -123,9 +125,11 @@ Both the assembler and `run-all.mjs` need to spawn child processes. In a sandbox
 node docs/_assemble.mjs
 node docs/_selfcheck.mjs        # 23
 node docs/_engine_smoke.mjs     # 21
-node docs/_verify_v2.mjs        # 98
+node docs/_verify_v2.mjs        # 112
 node docs/_scenario.mjs         # 23
 node docs/_check_bundle.mjs     # bundle guards, incl. the no-overlap rule
+node docs/_perf_switch.mjs      # 19 — theme-switch performance contract
+node docs/_merge_check.mjs      # 8 — theme merge mapping consistency
 ```
 
 See [`tests-report.md`](tests-report.md) for what each layer covers and what it does not.
@@ -134,9 +138,21 @@ See [`tests-report.md`](tests-report.md) for what each layer covers and what it 
 
 ## Version history / 版本历史
 
-> **2.3.0** — removed the boot transition screen. Three attempts failed to make it appear on the desktop app: the Host half never activated there, and the injection channel (structured rows via `webserver/index-inject`) was correct but never reached. Rather than ship a broken feature, it is gone, along with the Host half (`lib/`), the settings toggle and the `main` entry. The plugin is back to a pure browser half — theme and wallpaper only, exactly as 2.1.0 shipped them. For a boot animation, use a dedicated plugin: [`lxj5820/dsh-boot-animation`](https://github.com/lxj5820/dsh-boot-animation) is the most starred and the most defensive about failure.
+> **2.4.2** — fixed a Windows titlebar colour mismatch. The host paints the titlebar strip with `--dsw-specific-sidebar-fill`, which the plugin had made translucent for the wallpaper; the window-control buttons are drawn natively by Electron and stayed white. The two paths disagreed, leaving a hard-edged patch. The wallpaper layer now starts below the titlebar in Windows titlebar mode (`[data-windows-titlebar]`), so the strip no longer shows wallpaper and matches the native buttons.
 >
-> 移除了启动过渡画面。三次尝试都没能让它在桌面端出现：Host 半边在桌面端从未激活，注入通道（`webserver/index-inject` 的结构化行）虽然是对的，但根本没走到。与其留一个坏掉的功能，不如删干净 —— 连带 `lib/`、设置页开关、`main` 入口一起去掉。插件回到纯浏览器半边，主题与壁纸和 2.1.0 完全一致。要开机动画请用专门的插件：[`lxj5820/dsh-boot-animation`](https://github.com/lxj5820/dsh-boot-animation) 星数最高、对失败的处理最完整。
+> 修复 Windows 标题栏色差：宿主的标题栏用 `--dsw-specific-sidebar-fill` 铺底，插件为透壁纸把它改成了半透明，而窗口按钮是 Electron 原生绘制、保持白色，两种渲染路径颜色对不上。2.4.2 让壁纸层在 Windows 标题栏模式下从标题栏下方才开始铺，标题栏不再透壁纸，与原生按钮颜色一致。
+>
+> **2.4.1** — the theme list is **collapsed by default**: only the translucent theme (透光橙) shows on first load; the other 21 themes are behind an 展开全部 button. The default entry is picked by the `delegated` semantic (the `transparent` group), not a hardcoded id, so future translucent themes join it automatically.
+>
+> 主题列表**默认折叠**：首屏只显示透光橙一套，其余 21 套收在「展开全部 22 套主题」后面，点一下才展开，再点收起。默认项按 `delegated` 语义取（`transparent` 组），不硬编码 id，以后再加透光主题会自动进默认视图。
+>
+> **2.4.0** — the entry moved from *Settings → Appearance & Wallpaper* to the **left sidebar's main navigation**: one row on `sidebar.panellist` (palette icon + 外观与壁纸), with the whole page as a `main` panel keyed by the same id. The old `settings.section` registration is gone.
+>
+> 入口从「设置 → 外观与壁纸」搬到**左侧栏主导航**：`sidebar.panellist` 一行（色盘图标 + 外观与壁纸），整页以同一个 id 的 `main` 面板打开。旧的 `settings.section` 注册已撤。
+>
+> **2.3.0** — removed the boot transition screen. Three attempts failed to make it appear on the desktop app: the Host half never activated there, and the injection channel (structured rows via `webserver/index-inject`) was correct but never reached. Rather than ship a broken feature, it is gone, along with the Host half (`lib/`), the settings toggle and the `main` entry. The plugin is back to a pure browser half — theme and wallpaper only, exactly as 2.1.0 shipped them. For a boot animation, use a dedicated plugin: [`lxj5820/dsh-boot-animation`](https://github.com/lxj5820/dsh-boot-animation) is the most starred and the most defensive about failure. Also in 2.3.0: the theme library was trimmed from 62 to 22 themes (the most-similar clusters merged, ΔE-based; `THEME_MERGE` maps old ids to the surviving nearest one).
+>
+> 移除了启动过渡画面。三次尝试都没能让它在桌面端出现：Host 半边在桌面端从未激活，注入通道（`webserver/index-inject` 的结构化行）虽然是对的，但根本没走到。与其留一个坏掉的功能，不如删干净 —— 连带 `lib/`、设置页开关、`main` 入口一起去掉。插件回到纯浏览器半边，主题与壁纸和 2.1.0 完全一致。要开机动画请用专门的插件：[`lxj5820/dsh-boot-animation`](https://github.com/lxj5820/dsh-boot-animation) 星数最高、对失败的处理最完整。2.3.0 还把主题库从 62 套精简到 22 套（按 ΔE 合并最相似的簇，`THEME_MERGE` 把旧 id 映射到最接近的保留主题）。
 >
 > **2.1.0** — renamed to `@cnhenaihui/dsh-theme-wallpaper`; ✓ badge on the active theme with `radiogroup` semantics; three one-click presets and per-slider hints; removed a "penetration depth" setting that caused page-wide text overlap.
 >

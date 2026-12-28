@@ -34,7 +34,7 @@
  *  · 壁纸只透窗口底与侧栏（bg-base / sidebar-fill）。控件级表面（bg-layer-1）
  *    是整页共用底，一旦半透明化就是满屏字体重叠 —— 详见 07-css.js 那段禁令注释。
  *
- * 机制参照 dsh-opencode-palette 的成熟路径：settings.section 注册设置页、
+ * 机制参照 dsh-opencode-palette 的成熟路径：侧栏主导航注册页面（sidebar.panellist + main）、
  * theme.overrideTokens 叠加令牌层 + <style> 注入元素级规则（双写）、
  * localStorage 持久化、IndexedDB 存图、ctx.effect 清理。
  */
@@ -51,8 +51,14 @@ window.__ModuleLoader__.load({
     // 它是用户数据在磁盘上的地址：改了等于把已选主题、壁纸参数、导入的图片
     // 全部丢掉，且无法找回。存储键是内部实现细节，不需要跟包名一致。
     const STORAGE_KEY = 'dsh-ios-theme:v1';
-    const SECTION_ID = 'appearance';
-    const SECTION_ORDER = 25;
+    // —— 侧栏主导航入口（sidebar.panellist + main）——
+    // 之前挂在 设置 → 外观与壁纸（settings.section）。2.4.0 改成左侧栏导航里
+    // 直接一行，跟「歸藏设计」「技能管理」同一套做法：用户不用先进设置翻页。
+    // panelId 同时是 sidebar.panellist 那条的 id 与 main 面板的 key ——
+    // 两处必须一致，宿主按 id 把导航行选中的面板派发过来。
+    const PANEL_ID = 'theme-wallpaper';
+    const PANEL_LABEL = '外观与壁纸';
+    const PANEL_ORDER = 9;
     const STYLE_ATTR = 'data-ios-theme-style';
 
     // —— 背景图（壁纸）——
@@ -369,7 +375,258 @@ window.__ModuleLoader__.load({
     // 是「以调色板功能为主」的核心资产。
     // ══════════════════════════════════════════════════════════════════════════
 
-    // —— 12 套内置主题 ——
+    // —— 15 套内置主题 ——
+    // 玉润青瓷（jade）：取《工作台群 UI 设计规范》「玉润东方 · 青瓷」色板。
+    // 亮色 = 规范青瓷 jade 令牌，深色 = 规范玄墨 ink 令牌；实色画布（非委托），
+    // 因此不影响「透光橙是唯一委托画布主题」这条前提。
+    const jade_celadon = {
+      "$schema": "https://opencode.ai/theme.json",
+      "defs": {
+        "darkPaper": "#0C1312",
+        "darkPaper2": "#141D1B",
+        "darkPaper3": "#16201E",
+        "darkInk": "#E8F2ED",
+        "darkInk2": "#A6BAB2",
+        "darkInk3": "#6E827A",
+        "darkLine": "#2E3D3A",
+        "darkLine2": "#455955",
+        "darkLine3": "#1E2A27",
+        "darkJade": "#33E0C0",
+        "darkJade2": "#3FB6F0",
+        "darkCoral": "#FF7A66",
+        "darkGold": "#F2C14E",
+        "darkGreen": "#4ADE80",
+        "darkViolet": "#A794F5",
+        "darkNote": "#E3B65C",
+        "lightPaper": "#F3F1E8",
+        "lightPaper2": "#FDFCF7",
+        "lightPaper3": "#EDEBE0",
+        "lightInk": "#20302B",
+        "lightInk2": "#51625B",
+        "lightInk3": "#8B988F",
+        "lightLine": "#C6CDC2",
+        "lightLine2": "#AEBAAF",
+        "lightLine3": "#DDD9CE",
+        "lightJade": "#0E9484",
+        "lightJade2": "#0E7C86",
+        "lightJadeDeep": "#0A6B60",
+        "lightCoral": "#D4573F",
+        "lightCoralDeep": "#BE3F2C",
+        "lightGold": "#C0841F",
+        "lightGoldDeep": "#8A6420",
+        "lightGreen": "#3FA97A",
+        "lightGreenDeep": "#2E7D5B",
+        "lightViolet": "#6A59A8",
+        "lightBlue": "#3E6B89"
+      },
+      "theme": {
+        "primary": { "dark": "darkJade", "light": "lightJade" },
+        "secondary": { "dark": "darkJade2", "light": "lightJade2" },
+        "accent": { "dark": "darkCoral", "light": "lightCoral" },
+        "error": { "dark": "darkCoral", "light": "lightCoral" },
+        "warning": { "dark": "darkGold", "light": "lightGold" },
+        "success": { "dark": "darkGreen", "light": "lightGreen" },
+        "info": { "dark": "darkJade2", "light": "lightBlue" },
+        "text": { "dark": "darkInk", "light": "lightInk" },
+        "textMuted": { "dark": "darkInk2", "light": "lightInk2" },
+        "background": { "dark": "darkPaper", "light": "lightPaper" },
+        "backgroundPanel": { "dark": "darkPaper2", "light": "lightPaper2" },
+        "backgroundElement": { "dark": "darkPaper3", "light": "lightPaper3" },
+        "border": { "dark": "darkLine", "light": "lightLine" },
+        "borderActive": { "dark": "darkJade", "light": "lightJade" },
+        "borderSubtle": { "dark": "darkLine3", "light": "lightLine3" },
+        "diffAdded": { "dark": "darkGreen", "light": "lightGreenDeep" },
+        "diffRemoved": { "dark": "darkCoral", "light": "lightCoralDeep" },
+        "diffContext": { "dark": "darkInk3", "light": "lightInk3" },
+        "diffHunkHeader": { "dark": "darkInk3", "light": "lightInk3" },
+        "diffHighlightAdded": { "dark": "#7CE8B0", "light": "#3FA97A" },
+        "diffHighlightRemoved": { "dark": "#FF9A88", "light": "#D4573F" },
+        "diffAddedBg": { "dark": "#12261F", "light": "#E3F1E8" },
+        "diffRemovedBg": { "dark": "#2C1A16", "light": "#F7E3DE" },
+        "diffContextBg": { "dark": "darkPaper2", "light": "lightPaper3" },
+        "diffLineNumber": { "dark": "darkInk3", "light": "lightInk3" },
+        "diffAddedLineNumberBg": { "dark": "#193329", "light": "#D3E8DB" },
+        "diffRemovedLineNumberBg": { "dark": "#3A241E", "light": "#F0D2CB" },
+        "markdownText": { "dark": "darkInk", "light": "lightInk" },
+        "markdownHeading": { "dark": "darkJade", "light": "lightJadeDeep" },
+        "markdownLink": { "dark": "darkJade", "light": "lightJade" },
+        "markdownLinkText": { "dark": "darkJade2", "light": "lightBlue" },
+        "markdownCode": { "dark": "darkNote", "light": "lightGoldDeep" },
+        "markdownBlockQuote": { "dark": "darkInk2", "light": "lightInk2" },
+        "markdownEmph": { "dark": "darkGold", "light": "lightGold" },
+        "markdownStrong": { "dark": "darkInk", "light": "lightInk" },
+        "markdownHorizontalRule": { "dark": "darkLine", "light": "lightLine" },
+        "markdownListItem": { "dark": "darkJade", "light": "lightJade" },
+        "markdownListEnumeration": { "dark": "darkJade2", "light": "lightBlue" },
+        "markdownImage": { "dark": "darkJade", "light": "lightJade" },
+        "markdownImageText": { "dark": "darkJade2", "light": "lightBlue" },
+        "markdownCodeBlock": { "dark": "darkInk", "light": "lightInk" },
+        "syntaxComment": { "dark": "darkInk3", "light": "lightInk3" },
+        "syntaxKeyword": { "dark": "darkViolet", "light": "lightViolet" },
+        "syntaxFunction": { "dark": "darkJade", "light": "lightJadeDeep" },
+        "syntaxVariable": { "dark": "darkInk", "light": "lightInk" },
+        "syntaxString": { "dark": "darkGreen", "light": "lightGreenDeep" },
+        "syntaxNumber": { "dark": "darkNote", "light": "lightGoldDeep" },
+        "syntaxType": { "dark": "darkGold", "light": "lightGold" },
+        "syntaxOperator": { "dark": "darkInk2", "light": "lightInk2" },
+        "syntaxPunctuation": { "dark": "darkInk2", "light": "lightInk2" }
+      }
+    };
+    // 黛蓝（dai）：亮色取《工作台群 UI 设计规范》黛蓝令牌（冷调雾蓝底 + 靛蓝紫渐变），
+    // 深色为按规范色系派生的「黛蓝·夜」变体（冷蓝深底 + 亮靛蓝紫主色），跟随宿主明暗切换。
+    const dai_mist = {
+      "$schema": "https://opencode.ai/theme.json",
+      "defs": {
+        "lightPaper": "#F1F4FA",
+        "lightPaper2": "#FCFDFF",
+        "lightPaper3": "#E9EEF9",
+        "lightInk": "#1F2740",
+        "lightInk2": "#525D78",
+        "lightInk3": "#8A93AC",
+        "lightLine": "#C9D2E6",
+        "lightLine2": "#AEB8D2",
+        "lightLine3": "#DDE4F2",
+        "lightPrimary": "#4C6EF5",
+        "lightPrimary2": "#7057E8",
+        "lightPrimaryDeep": "#3A56D4",
+        "lightCoral": "#D4573F",
+        "lightCoralDeep": "#BE3F2C",
+        "lightGold": "#C0841F",
+        "lightGoldDeep": "#8A6420",
+        "lightGreen": "#3FA97A",
+        "lightGreenDeep": "#2E7D5B",
+        "lightViolet": "#6A59A8",
+        "lightBlue": "#2F5FA8",
+        "darkPaper": "#0E1220",
+        "darkPaper2": "#161C2E",
+        "darkPaper3": "#1B2238",
+        "darkInk": "#E9EEFA",
+        "darkInk2": "#A7B1CC",
+        "darkInk3": "#707A96",
+        "darkLine": "#2C3550",
+        "darkLine2": "#414C6E",
+        "darkLine3": "#1E2538",
+        "darkPrimary": "#7C93FF",
+        "darkPrimary2": "#A085FF",
+        "darkCoral": "#FF7A66",
+        "darkGold": "#F2C14E",
+        "darkGreen": "#4ADE80",
+        "darkViolet": "#B4A2FF",
+        "darkNote": "#E3C06A",
+        "darkBlue": "#5CB8FF"
+      },
+      "theme": {
+        "primary": { "dark": "darkPrimary", "light": "lightPrimary" },
+        "secondary": { "dark": "darkPrimary2", "light": "lightPrimary2" },
+        "accent": { "dark": "darkCoral", "light": "lightCoral" },
+        "error": { "dark": "darkCoral", "light": "lightCoral" },
+        "warning": { "dark": "darkGold", "light": "lightGold" },
+        "success": { "dark": "darkGreen", "light": "lightGreen" },
+        "info": { "dark": "darkBlue", "light": "lightBlue" },
+        "text": { "dark": "darkInk", "light": "lightInk" },
+        "textMuted": { "dark": "darkInk2", "light": "lightInk2" },
+        "background": { "dark": "darkPaper", "light": "lightPaper" },
+        "backgroundPanel": { "dark": "darkPaper2", "light": "lightPaper2" },
+        "backgroundElement": { "dark": "darkPaper3", "light": "lightPaper3" },
+        "border": { "dark": "darkLine", "light": "lightLine" },
+        "borderActive": { "dark": "darkPrimary", "light": "lightPrimary" },
+        "borderSubtle": { "dark": "darkLine3", "light": "lightLine3" },
+        "diffAdded": { "dark": "darkGreen", "light": "lightGreenDeep" },
+        "diffRemoved": { "dark": "darkCoral", "light": "lightCoralDeep" },
+        "diffContext": { "dark": "darkInk3", "light": "lightInk3" },
+        "diffHunkHeader": { "dark": "darkInk3", "light": "lightInk3" },
+        "diffHighlightAdded": { "dark": "#8BE8B4", "light": "#3FA97A" },
+        "diffHighlightRemoved": { "dark": "#FF9A88", "light": "#D4573F" },
+        "diffAddedBg": { "dark": "#12261F", "light": "#E3F1E8" },
+        "diffRemovedBg": { "dark": "#2C1A16", "light": "#F7E3DE" },
+        "diffContextBg": { "dark": "darkPaper2", "light": "lightPaper3" },
+        "diffLineNumber": { "dark": "darkInk3", "light": "lightInk3" },
+        "diffAddedLineNumberBg": { "dark": "#193329", "light": "#D3E8DB" },
+        "diffRemovedLineNumberBg": { "dark": "#3A241E", "light": "#F0D2CB" },
+        "markdownText": { "dark": "darkInk", "light": "lightInk" },
+        "markdownHeading": { "dark": "darkPrimary", "light": "lightPrimaryDeep" },
+        "markdownLink": { "dark": "darkPrimary", "light": "lightPrimary" },
+        "markdownLinkText": { "dark": "darkPrimary2", "light": "lightBlue" },
+        "markdownCode": { "dark": "darkNote", "light": "lightGoldDeep" },
+        "markdownBlockQuote": { "dark": "darkInk2", "light": "lightInk2" },
+        "markdownEmph": { "dark": "darkGold", "light": "lightGold" },
+        "markdownStrong": { "dark": "darkInk", "light": "lightInk" },
+        "markdownHorizontalRule": { "dark": "darkLine", "light": "lightLine" },
+        "markdownListItem": { "dark": "darkPrimary", "light": "lightPrimary" },
+        "markdownListEnumeration": { "dark": "darkPrimary2", "light": "lightBlue" },
+        "markdownImage": { "dark": "darkPrimary", "light": "lightPrimary" },
+        "markdownImageText": { "dark": "darkPrimary2", "light": "lightBlue" },
+        "markdownCodeBlock": { "dark": "darkInk", "light": "lightInk" },
+        "syntaxComment": { "dark": "darkInk3", "light": "lightInk3" },
+        "syntaxKeyword": { "dark": "darkViolet", "light": "lightViolet" },
+        "syntaxFunction": { "dark": "darkPrimary", "light": "lightPrimaryDeep" },
+        "syntaxVariable": { "dark": "darkInk", "light": "lightInk" },
+        "syntaxString": { "dark": "darkGreen", "light": "lightGreenDeep" },
+        "syntaxNumber": { "dark": "darkNote", "light": "lightGoldDeep" },
+        "syntaxType": { "dark": "darkGold", "light": "lightGold" },
+        "syntaxOperator": { "dark": "darkInk2", "light": "lightInk2" },
+        "syntaxPunctuation": { "dark": "darkInk2", "light": "lightInk2" }
+      }
+    };
+    // 玄墨（ink）：取《工作台群 UI 设计规范》玄墨令牌（深色台面 + 青玉辉光）。
+    // 规范里玄墨只有深色一套，所以明暗两半同值 —— 选中即固定深色台面，
+    // 与上游深色专用变体（catppuccin-frappe 等）同构，T22 跳过该情形。
+    const ink_night = {
+      "$schema": "https://opencode.ai/theme.json",
+      "defs": {},
+      "theme": {
+        "primary": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "secondary": { "dark": "#3FB6F0", "light": "#3FB6F0" },
+        "accent": { "dark": "#FF7A66", "light": "#FF7A66" },
+        "error": { "dark": "#FF7A66", "light": "#FF7A66" },
+        "warning": { "dark": "#F2C14E", "light": "#F2C14E" },
+        "success": { "dark": "#4ADE80", "light": "#4ADE80" },
+        "info": { "dark": "#3FB6F0", "light": "#3FB6F0" },
+        "text": { "dark": "#E8F2ED", "light": "#E8F2ED" },
+        "textMuted": { "dark": "#A6BAB2", "light": "#A6BAB2" },
+        "background": { "dark": "#0C1312", "light": "#0C1312" },
+        "backgroundPanel": { "dark": "#141D1B", "light": "#141D1B" },
+        "backgroundElement": { "dark": "#16201E", "light": "#16201E" },
+        "border": { "dark": "#2E3D3A", "light": "#2E3D3A" },
+        "borderActive": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "borderSubtle": { "dark": "#1E2A27", "light": "#1E2A27" },
+        "diffAdded": { "dark": "#4ADE80", "light": "#4ADE80" },
+        "diffRemoved": { "dark": "#FF7A66", "light": "#FF7A66" },
+        "diffContext": { "dark": "#6E827A", "light": "#6E827A" },
+        "diffHunkHeader": { "dark": "#6E827A", "light": "#6E827A" },
+        "diffHighlightAdded": { "dark": "#7CE8B0", "light": "#7CE8B0" },
+        "diffHighlightRemoved": { "dark": "#FF9A88", "light": "#FF9A88" },
+        "diffAddedBg": { "dark": "#12261F", "light": "#12261F" },
+        "diffRemovedBg": { "dark": "#2C1A16", "light": "#2C1A16" },
+        "diffContextBg": { "dark": "#141D1B", "light": "#141D1B" },
+        "diffLineNumber": { "dark": "#6E827A", "light": "#6E827A" },
+        "diffAddedLineNumberBg": { "dark": "#193329", "light": "#193329" },
+        "diffRemovedLineNumberBg": { "dark": "#3A241E", "light": "#3A241E" },
+        "markdownText": { "dark": "#E8F2ED", "light": "#E8F2ED" },
+        "markdownHeading": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "markdownLink": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "markdownLinkText": { "dark": "#3FB6F0", "light": "#3FB6F0" },
+        "markdownCode": { "dark": "#E3B65C", "light": "#E3B65C" },
+        "markdownBlockQuote": { "dark": "#A6BAB2", "light": "#A6BAB2" },
+        "markdownEmph": { "dark": "#F2C14E", "light": "#F2C14E" },
+        "markdownStrong": { "dark": "#E8F2ED", "light": "#E8F2ED" },
+        "markdownHorizontalRule": { "dark": "#2E3D3A", "light": "#2E3D3A" },
+        "markdownListItem": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "markdownListEnumeration": { "dark": "#3FB6F0", "light": "#3FB6F0" },
+        "markdownImage": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "markdownImageText": { "dark": "#3FB6F0", "light": "#3FB6F0" },
+        "markdownCodeBlock": { "dark": "#E8F2ED", "light": "#E8F2ED" },
+        "syntaxComment": { "dark": "#6E827A", "light": "#6E827A" },
+        "syntaxKeyword": { "dark": "#A794F5", "light": "#A794F5" },
+        "syntaxFunction": { "dark": "#33E0C0", "light": "#33E0C0" },
+        "syntaxVariable": { "dark": "#E8F2ED", "light": "#E8F2ED" },
+        "syntaxString": { "dark": "#4ADE80", "light": "#4ADE80" },
+        "syntaxNumber": { "dark": "#E3B65C", "light": "#E3B65C" },
+        "syntaxType": { "dark": "#F2C14E", "light": "#F2C14E" },
+        "syntaxOperator": { "dark": "#A6BAB2", "light": "#A6BAB2" },
+        "syntaxPunctuation": { "dark": "#A6BAB2", "light": "#A6BAB2" }
+      }
+    };
     const amoled = {
       "defs": {},
       "theme": {
@@ -3090,6 +3347,9 @@ window.__ModuleLoader__.load({
 
     const THEMES = {
       "lucent-orng": lucent_orng,
+      "jade": jade_celadon,
+      "dai": dai_mist,
+      "ink": ink_night,
       "tokyonight": tokyonight,
       "dracula": dracula,
       "kanagawa": kanagawa,
@@ -3135,6 +3395,9 @@ window.__ModuleLoader__.load({
     everforest: "常青森林", nord: "北极", kanagawa: "神奈川",
     github: "GitHub",
     "lucent-orng": "透光橙",
+    jade: "玉润青瓷",
+    dai: "黛蓝",
+    ink: "玄墨",
     orng: "纯橙", amoled: "AMOLED",
     system: "跟随系统",
   };
@@ -3144,6 +3407,9 @@ window.__ModuleLoader__.load({
     everforest: "Everforest", nord: "Nord", kanagawa: "Kanagawa",
     github: "GitHub",
     "lucent-orng": "Lucent Orange",
+    jade: "Jade Celadon",
+    dai: "Dai Blue",
+    ink: "Ink Night",
     orng: "Orange", amoled: "AMOLED",
     system: "System",
   };
@@ -4834,6 +5100,9 @@ window.__ModuleLoader__.load({
       // 由调用方在末尾统一 notify 一次，不在这里重复触发设置页重渲染。
       layersBusy += 1;
       try {
+        // 壁纸显隐跟着主题走：实色主题（青瓷 / 黛蓝 / 玄墨 等）在未开「忽略主题背景」时
+        // 应把壁纸完全盖住，只有透光橙 / 跟随系统 / 忽略开关打开时才让壁纸透出来。
+        bgApplyVars();
         if (state.bgIgnoreTheme) {
           applyTheme();
           bgApplySurface();
@@ -5150,6 +5419,27 @@ window.__ModuleLoader__.load({
     }
 
     // —— 变量与遮罩 ——
+    /**
+     * 当前主题是否允许壁纸「透出来」。
+     *
+     * 壁纸透出层会用带 !important 的 CSS 规则把 --dsw-alias-bg-base 与
+     * --dsw-specific-sidebar-fill 改成半透明 —— 它不看 overrideTokens 的层序，
+     * 只要 data-ios-bg-surface="on" 就压过主题的实色画布。所以必须按主题判断：
+     *  · 委托画布主题（透光橙 / 跟随系统）：主题不写画布令牌，壁纸天然可见 → true；
+     *  · 用户打开「忽略主题背景」：任何主题都让壁纸压在主题之上 → true；
+     *  · 其余实色主题（青瓷 / 黛蓝 / 玄墨 / 其它内置与 IP）：实色画布应盖住壁纸 → false。
+     * 若不判断，实色主题的侧栏会被半透明化，浅色壁纸透进侧栏，浅字压浅底糊成一片。
+     */
+    function bgSurfaceOverridesTheme() {
+      if (state.bgIgnoreTheme) return true;
+      try {
+        const render = renderTheme(state.theme);
+        return !!(render && render.delegated);
+      } catch (e) {
+        return false;
+      }
+    }
+
     function bgApplyVars() {
       if (typeof document === 'undefined') return;
       const root = document.documentElement;
@@ -5170,6 +5460,14 @@ window.__ModuleLoader__.load({
         bgSetVar('--ios-bg-base-alpha', null);
         bgSetVar('--ios-bg-side-alpha', null);
         bgCurrentId = null;
+        return;
+      }
+      // 实色主题（未开「忽略主题背景」）：壁纸被主题画布盖住 —— 不挂壁纸层。
+      // 图片变量保留，等用户开「忽略主题背景」或切到透光橙时立即恢复显示。
+      if (!bgSurfaceOverridesTheme()) {
+        delete root.dataset.iosBg;
+        delete root.dataset.iosBgXfade;
+        delete root.dataset.iosBgInstant;
         return;
       }
       root.dataset.iosBg = 'on';
@@ -5428,9 +5726,17 @@ window.__ModuleLoader__.load({
           bgDiag.layers = '';
           return;
         }
-        // 主路径：让 CSS 里那条 !important 规则生效（压掉 body 的 inline 令牌）
-        document.documentElement.dataset.iosBgSurface = 'on';
-        bgDiag.layers = '窗口底+侧栏';
+        // 主路径：让 CSS 里那条 !important 规则生效（压掉 body 的 inline 令牌）。
+        // 只在「壁纸应当压过主题」时挂：委托画布主题（透光橙）或用户开了忽略主题背景。
+        // 实色主题默认要盖住壁纸 —— 否则 !important 规则会把侧栏令牌半透明化，
+        // 浅色壁纸透进侧栏，浅色文字在浅底上糊成一片。
+        if (bgSurfaceOverridesTheme()) {
+          document.documentElement.dataset.iosBgSurface = 'on';
+          bgDiag.layers = '窗口底+侧栏';
+        } else {
+          try { delete document.documentElement.dataset.iosBgSurface; } catch (e) { /* 忽略 */ }
+          bgDiag.layers = '主题实色画布（壁纸被盖住）';
+        }
         // 诊断文案带上下文：darwin / reduce 下所见与滑块值不同，得能解释
         const notes = [];
         if (bgPrefersReducedTransparency()) {
@@ -6079,9 +6385,6 @@ window.__ModuleLoader__.load({
         active ? h('span', { className: 'ios-thm-tcheck', 'aria-hidden': 'true' }, '\u2713') : null);
     }
 
-    // —— 主题卡片：按色系分组 ——
-    // 分组由引擎的 grouping 模块算（hue 聚成 9 组），这里只管画。
-    // 62 套平铺找起来累，分组 + 组色标题是 opencode-palette 验证过的信息组织方式。
     const GROUP_LABELS = {
       warm: '暖色',
       'yellow-green': '黄绿',
@@ -6094,7 +6397,15 @@ window.__ModuleLoader__.load({
       special: '特殊',
     };
 
+    // —— 主题卡片：默认只展示「透光」主题，其余折叠 ——
+    // 用户明确只要透光橙那一套做日常使用，其他 21 套藏进折叠区，
+    // 点「展开全部」才显示。这样首屏只有一行，不用在几十个芯片里找。
+    //
+    // 默认项按 delegated 语义取（sections 里的 transparent 组），不硬编码 id ——
+    // 透光橙是唯一把画布交给宿主、能让壁纸透出来的主题，正是用户要留下的那一个。
+    // 以后若再加委托画布主题，也会自动进默认视图。
     function ThemeCard() {
+      const [showAll, setShowAll] = useState(false);
       const mode = currentMode();
       const groups = GROUPING.themeGroups(mode);
 
@@ -6119,26 +6430,59 @@ window.__ModuleLoader__.load({
         sections.push({ key: 'ip', label: 'IP 预置', color: '#8B8B95', chips: ipChips });
       }
 
-      return h('div', { className: 'ios-thm-card' },
-        h('div', { className: 'ios-thm-card-title' }, '主题'),
-        h('div', { className: 'ios-thm-card-sub' },
-          '62 套配色，每套自带 Markdown 与代码高亮色；另有「跟随系统」不覆盖任何颜色。切换后立即生效，明暗跟随宿主。'),
-        sections.map((sec) => h('div', { key: sec.key, className: 'ios-thm-group' },
+      // 主题总数从数据本身算，不写死 —— 2.3.0 合并主题后是 22 套，写死就会说错。
+      const themeTotal = Object.keys(THEMES).length + ipPresetIds().length;
+
+      // 默认展示组：transparent（透光橙）+ 设计规范的三套东方主题
+      // 「玉润青瓷 / 黛蓝 / 玄墨」。用 filter 不用 find —— 以后再加委托画布主题，
+      // 一起进默认视图，不漏；三套规范主题是实色，不进 transparent 组，按 id 显式并入首屏；
+      // 其余主题仍收在「展开全部」后面。
+      const FEATURED_EXTRA = ['jade', 'dai', 'ink'];
+      const allChips = sections.reduce((out, s) => out.concat(s.chips), []);
+      const featuredChips = sections
+        .filter((s) => s.key === 'transparent')
+        .reduce((out, s) => out.concat(s.chips), [])
+        // 按 FEATURED_EXTRA 的声明顺序并入（青瓷 → 黛蓝 → 玄墨），
+        // 不随色系分组的字母序漂移，首屏顺序就是规范里的主题顺序。
+        .concat(FEATURED_EXTRA
+          .map((id) => allChips.find((c) => c.id === id))
+          .filter(Boolean));
+
+      const renderChip = (c) => h(ThemeChip, {
+        key: c.id,
+        id: c.id,
+        name: c.name,
+        colors: c.colors,
+        active: state.theme === c.id,
+        onSelect: setTheme,
+      });
+
+      // 展开/收起按钮。aria-expanded 让读屏知道当前是哪种状态。
+      const toggle = h('button', {
+        type: 'button',
+        className: 'ios-thm-more',
+        'aria-expanded': showAll,
+        onClick: () => setShowAll(!showAll),
+      }, showAll ? '收起主题 ▴' : '展开全部 ' + themeTotal + ' 套主题 ▾');
+
+      // 折叠态只画透光主题芯片；展开态画完整分组。
+      const themeBody = showAll
+        ? sections.map((sec) => h('div', { key: sec.key, className: 'ios-thm-group' },
           h('div', { className: 'ios-thm-group-head' },
             h('span', { className: 'ios-thm-group-dot', style: { backgroundColor: sec.color } }),
             h('span', { className: 'ios-thm-group-name' }, sec.label),
             h('span', { className: 'ios-thm-group-count' }, String(sec.chips.length))),
-          // role=radiogroup：让读屏把这一格当成「单选组」，配合芯片上的 role=radio。
-          // aria-label 用分组名，否则读屏只念「单选按钮组」不说是哪一组。
           h('div', { className: 'ios-thm-tgrid', role: 'radiogroup', 'aria-label': sec.label },
-            sec.chips.map((c) => h(ThemeChip, {
-              key: c.id,
-              id: c.id,
-              name: c.name,
-              colors: c.colors,
-              active: state.theme === c.id,
-              onSelect: setTheme,
-            }))))));
+            sec.chips.map(renderChip))))
+        : h('div', { className: 'ios-thm-tgrid', role: 'radiogroup', 'aria-label': '精选主题' },
+          featuredChips.map(renderChip));
+
+      return h('div', { className: 'ios-thm-card' },
+        h('div', { className: 'ios-thm-card-title' }, '主题'),
+        h('div', { className: 'ios-thm-card-sub' },
+          themeTotal + ' 套配色，每套自带 Markdown 与代码高亮色；另有「跟随系统」不覆盖任何颜色。切换后立即生效，明暗跟随宿主。'),
+        themeBody,
+        toggle);
     }
 
     // —— 主题状态行（只读）——
@@ -6178,7 +6522,33 @@ window.__ModuleLoader__.load({
         }, h('span', { className: 'ios-thm-switch-knob' })));
     }
 
-    // —— 设置页主体 ——
+    // —— 左侧栏导航图标 ——
+    // sidebar.panellist 的 owner 会传 { size, active } 过来（见 slot 的 ownerProps）。
+    // 画一个「色盘」：圆环 + 三颗色点 —— 表达「配色 + 外观」，与主题设置语义对得上。
+    // 描当前色（currentColor），这样浅色/深色/选中态都自动跟随宿主，不用判断 active。
+    function PanelIcon(props) {
+      const s = (props && props.size) || 18;
+      return h('svg', {
+        width: s,
+        height: s,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.5,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+        focusable: 'false',
+      },
+        h('circle', { key: 'c', cx: 12, cy: 12, r: 9 }),
+        h('circle', { key: 'a', cx: 8.6, cy: 9.2, r: 1.1, fill: 'currentColor', stroke: 'none' }),
+        h('circle', { key: 'b', cx: 15.4, cy: 9.2, r: 1.1, fill: 'currentColor', stroke: 'none' }),
+        h('circle', { key: 'd', cx: 12, cy: 15.2, r: 1.1, fill: 'currentColor', stroke: 'none' }));
+    }
+
+    // —— 主面板页面（原来是设置页 section，2.4.0 改成侧栏导航的 main 面板）——
+    // main 面板与原来 settings.section 的容器不同：这里是整块中央区（可能很高，
+    // 需要自己滚动）。套一层 .ios-thm-shell：撑满、可滚动、左右居中限宽。
     function AppPage() {
       const [, force] = useState(0);
       useEffect(() => {
@@ -6190,14 +6560,18 @@ window.__ModuleLoader__.load({
         };
       }, []);
 
-      return h('div', { className: 'ios-thm-page' },
-        h('div', { className: 'ios-thm-status' },
-          h('div', { className: 'ios-thm-status-main' }, themeStatusText()),
-          h('div', { className: 'ios-thm-status-hint' },
-            '明暗与字体由「通用设置 → 外观」控制，本页只负责配色与壁纸。')),
-        h(ThemeCard, null),
-        h(IgnoreThemeRow, null),
-        h(BgCard, null));
+      // data-skin：面板皮肤跟随所选主题 —— 黛蓝走冷调靛蓝、玄墨走深色青玉；
+      // 其余主题交给 CSS 按宿主明暗默认（浅=青瓷、深=玄墨）。
+      const skin = state.theme === 'dai' ? 'dai' : state.theme === 'ink' ? 'ink' : '';
+      return h('div', { className: 'ios-thm-shell', 'data-skin': skin || undefined },
+        h('div', { className: 'ios-thm-page' },
+          h('div', { className: 'ios-thm-status' },
+            h('div', { className: 'ios-thm-status-main' }, themeStatusText()),
+            h('div', { className: 'ios-thm-status-hint' },
+              '明暗与字体由「通用设置 → 外观」控制，本页只负责配色与壁纸。')),
+          h(ThemeCard, null),
+          h(IgnoreThemeRow, null),
+          h(BgCard, null)));
     }
 
 // ==== 07-css.js ====
@@ -6211,10 +6585,14 @@ window.__ModuleLoader__.load({
     // ══════════════════════════════════════════════════════════════════════════
 
     const CSS = `
-/* ===== 1. 设置页 UI ===== */
-/* 卡片走宿主为设置页专门准备的语义令牌（settings-card-fill / -stroke），
+/* ===== 1. 页面 UI（2.4.0：侧栏主导航的 main 面板，不再是设置页 section）===== */
+/* 外层壳：main 面板占满中央区，高可能超出视口 —— 自己滚动、内容限宽居中。
+   没有这层的话内容会贴着窗口边，长列表也没有滚动条（面板本身不滚动）。 */
+.ios-thm-shell { height: 100%; width: 100%; overflow: auto; box-sizing: border-box; padding: 28px 32px 56px; }
+.ios-thm-shell *, .ios-thm-shell *::before, .ios-thm-shell *::after { box-sizing: border-box; }
+/* 卡片走宿主为设置页面准备的语义令牌（settings-card-fill / -stroke），
    而不是手写 bg-layer-1 + border-l1 —— 前者会跟着 NEXT 的卡片规范走。 */
-.ios-thm-page { display: flex; flex-direction: column; gap: 14px; padding: 2px 0 8px; }
+.ios-thm-page { display: flex; flex-direction: column; gap: 14px; padding: 0; width: 100%; max-width: 960px; margin: 0 auto; }
 .ios-thm-card { border: 1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l1)); border-radius: var(--dsw-radius-lg, 16px); background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-1)); padding: 16px; }
 
 /* 页头状态行：刻意不用卡片样式，与设置行同级（13px / 20px 行高）。
@@ -6273,6 +6651,22 @@ window.__ModuleLoader__.load({
 /* 名称占满剩余宽度并在超长时省略，勾号才能稳定贴到右侧 ——
    否则名称短的主题会把勾号顶到中间，一行芯片里勾号位置忽左忽右。 */
 .ios-thm-tname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 展开/收起按钮：默认视图只留透光橙，其余主题藏在这行后面。
+   做成低调的纯文字行，不抢主题芯片的视觉；focus 环跟其它按钮一致。 */
+.ios-thm-more {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.ios-thm-more:hover { color: var(--dsw-alias-label-primary); }
+.ios-thm-more:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent); border-radius: 4px; }
 /* 滑块说明行：讲清「往哪边调、代价是什么」，不是复述数值。 */
 .ios-thm-slider-hint { margin-top: 4px; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
 
@@ -6413,6 +6807,20 @@ html[data-ios-bg="on"] body::after {
   will-change: opacity;
 }
 
+/* Windows 标题栏色差修复（2.4.2）
+   宿主的标题栏（.frame::before）用 --dsw-specific-sidebar-fill 铺底，
+   而插件把这个令牌改成了半透明 → 标题栏透出壁纸，变成浅蓝/浅灰；
+   右侧三个窗口按钮是 Electron 主进程原生绘制，不走 web CSS，保持白色。
+   两种渲染路径颜色对不上，交界就是一块突兀的色差。
+
+   修法：让壁纸层从标题栏下方才开始铺，标题栏那条带底下没有壁纸，
+   半透明令牌透出的就是宿主窗口底（接近原生按钮区的白色），色差消失。
+   只用 html 上的 [data-windows-titlebar] 稳定属性，不碰宿主哈希类名。 */
+html[data-windows-titlebar][data-ios-bg="on"] body::before,
+html[data-windows-titlebar][data-ios-bg="on"] body::after {
+  top: var(--dsh-windows-titlebar-height, 0px);
+}
+
 html[data-ios-bg="on"] body::after {
   background-image: linear-gradient(var(--ios-bg-scrim, transparent), var(--ios-bg-scrim, transparent)), var(--ios-bg-b, none);
   opacity: 0;
@@ -6448,6 +6856,314 @@ html[data-ios-bg-instant] body::after { transition: none !important; }
 .ios-thm-slider-value { font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
 .ios-thm-range { width: 100%; margin: 6px 0 0; accent-color: var(--dsw-alias-brand-primary); }
 .ios-thm-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+/* ===== 5. 玉润东方 · 青瓷（面板皮肤，作用域 .ios-thm-shell）=====
+   面板固定使用规范的青瓷色板（浅色）/ 玄墨色板（深色）。
+   通过作用域内重定义 --dsw-* 语义令牌实现，不碰宿主全局样式；
+   形态（圆角 / 琉璃 / 宋体 / 柔影）对齐 UI-DESIGN-SPEC。 */
+.ios-thm-shell {
+  --dsw-alias-label-primary: #20302B;
+  --dsw-alias-label-secondary: #51625B;
+  --dsw-alias-label-tertiary: #8B988F;
+  --dsw-alias-border-l1: rgba(32,48,43,.09);
+  --dsw-alias-border-l2: rgba(32,48,43,.17);
+  --dsw-alias-border-l3: rgba(32,48,43,.26);
+  --dsw-alias-bg-base: #F3F1E8;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.72);
+  --dsw-alias-bg-layer-2: #EDEBE0;
+  --dsw-alias-brand-primary: #0E9484;
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.72);
+  --dsw-alias-settings-card-stroke: rgba(32,48,43,.09);
+  --dsw-alias-state-error-primary: #D4573F;
+  --dsw-alias-switch-thumb: #ffffff;
+  --dsw-radius-sm: 9px;
+  --dsw-radius-md: 13px;
+  --dsw-radius-lg: 20px;
+  --ios-thm-grad: linear-gradient(135deg, #12A594, #0E7C86);
+  --ios-thm-glow: rgba(14,148,132,.38);
+  --ios-thm-shadow-1: 0 1px 2px rgba(28,46,40,.05), 0 12px 30px -16px rgba(28,46,40,.22);
+  --ios-thm-shadow-2: 0 2px 8px rgba(28,46,40,.06), 0 26px 52px -20px rgba(18,84,74,.30);
+  --ios-thm-chip-bg: rgba(255,255,255,.55);
+  --ios-thm-on-grad: #ffffff;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--dsw-alias-label-primary);
+  background-color: rgba(243,241,232,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(18,165,148,.16), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(122,104,184,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(212,87,63,.07), transparent 60%),
+    radial-gradient(rgba(32,48,43,.10) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+/* 玄墨深色：宿主切到深色时自动换用规范 ink 色板 */
+body[data-ds-dark-theme] .ios-thm-shell {
+  --dsw-alias-label-primary: #E8F2ED;
+  --dsw-alias-label-secondary: #A6BAB2;
+  --dsw-alias-label-tertiary: #6E827A;
+  --dsw-alias-border-l1: rgba(232,242,237,.10);
+  --dsw-alias-border-l2: rgba(232,242,237,.20);
+  --dsw-alias-border-l3: rgba(232,242,237,.30);
+  --dsw-alias-bg-base: #0C1312;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.055);
+  --dsw-alias-bg-layer-2: rgba(255,255,255,.07);
+  --dsw-alias-brand-primary: #33E0C0;
+  --dsw-alias-label-primary-foreground: #06231E;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.055);
+  --dsw-alias-settings-card-stroke: rgba(232,242,237,.10);
+  --dsw-alias-state-error-primary: #FF7A66;
+  --dsw-alias-switch-thumb: #06231E;
+  --ios-thm-grad: linear-gradient(135deg, #33E0C0, #3FB6F0);
+  --ios-thm-glow: rgba(51,224,192,.32);
+  --ios-thm-shadow-1: 0 1px 2px rgba(0,0,0,.30), 0 14px 34px -16px rgba(0,0,0,.60);
+  --ios-thm-shadow-2: 0 2px 10px rgba(0,0,0,.42), 0 28px 64px -22px rgba(0,0,0,.72);
+  --ios-thm-chip-bg: rgba(255,255,255,.055);
+  --ios-thm-on-grad: #06231E;
+  background-color: rgba(12,19,18,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(51,224,192,.14), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(63,182,240,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(255,122,102,.06), transparent 60%),
+    radial-gradient(rgba(232,242,237,.08) 1.2px, transparent 1.3px);
+}
+
+/* ===== 5.1 规范三主题的专属面板皮肤（跟随所选主题，data-skin 由 AppPage 写入）===== */
+/* 黛蓝：冷调雾蓝底 + 靛蓝紫渐变，现代理性（规范 dai 令牌） */
+.ios-thm-shell[data-skin="dai"] {
+  --dsw-alias-label-primary: #1F2740;
+  --dsw-alias-label-secondary: #525D78;
+  --dsw-alias-label-tertiary: #8A93AC;
+  --dsw-alias-border-l1: rgba(31,39,64,.09);
+  --dsw-alias-border-l2: rgba(31,39,64,.17);
+  --dsw-alias-border-l3: rgba(31,39,64,.26);
+  --dsw-alias-bg-base: #F1F4FA;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.74);
+  --dsw-alias-bg-layer-2: #E9EEF9;
+  --dsw-alias-brand-primary: #4C6EF5;
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.74);
+  --dsw-alias-settings-card-stroke: rgba(31,39,64,.09);
+  --dsw-alias-state-error-primary: #D4573F;
+  --dsw-alias-switch-thumb: #ffffff;
+  --ios-thm-grad: linear-gradient(135deg, #4C6EF5, #7057E8);
+  --ios-thm-glow: rgba(76,110,245,.38);
+  --ios-thm-shadow-1: 0 1px 2px rgba(31,39,64,.05), 0 12px 30px -16px rgba(40,56,120,.22);
+  --ios-thm-shadow-2: 0 2px 8px rgba(31,39,64,.07), 0 26px 52px -20px rgba(56,72,170,.32);
+  --ios-thm-chip-bg: rgba(255,255,255,.60);
+  --ios-thm-on-grad: #ffffff;
+  background-color: rgba(241,244,250,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(76,110,245,.16), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(112,87,232,.12), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(194,146,63,.08), transparent 60%),
+    radial-gradient(rgba(31,39,64,.10) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+}
+/* 黛蓝 · 夜：宿主深色时的派生变体（冷蓝深底 + 亮靛蓝紫） */
+body[data-ds-dark-theme] .ios-thm-shell[data-skin="dai"] {
+  --dsw-alias-label-primary: #E9EEFA;
+  --dsw-alias-label-secondary: #A7B1CC;
+  --dsw-alias-label-tertiary: #707A96;
+  --dsw-alias-border-l1: rgba(233,238,250,.10);
+  --dsw-alias-border-l2: rgba(233,238,250,.20);
+  --dsw-alias-border-l3: rgba(233,238,250,.30);
+  --dsw-alias-bg-base: #0E1220;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.06);
+  --dsw-alias-bg-layer-2: #1B2238;
+  --dsw-alias-brand-primary: #7C93FF;
+  --dsw-alias-label-primary-foreground: #0B1226;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.06);
+  --dsw-alias-settings-card-stroke: rgba(233,238,250,.10);
+  --dsw-alias-state-error-primary: #FF7A66;
+  --dsw-alias-switch-thumb: #0B1226;
+  --ios-thm-grad: linear-gradient(135deg, #7C93FF, #A085FF);
+  --ios-thm-glow: rgba(124,147,255,.36);
+  --ios-thm-shadow-1: 0 1px 2px rgba(0,0,0,.32), 0 14px 34px -16px rgba(0,0,0,.62);
+  --ios-thm-shadow-2: 0 2px 10px rgba(0,0,0,.44), 0 28px 64px -22px rgba(0,0,0,.74);
+  --ios-thm-chip-bg: rgba(255,255,255,.06);
+  --ios-thm-on-grad: #0B1226;
+  background-color: rgba(14,18,32,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(124,147,255,.14), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(160,133,255,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(255,122,102,.06), transparent 60%),
+    radial-gradient(rgba(233,238,250,.08) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+}
+/* 玄墨：规范里只有深色一套，选中即固定深色青玉台面（不随宿主明暗翻转） */
+.ios-thm-shell[data-skin="ink"],
+body[data-ds-dark-theme] .ios-thm-shell[data-skin="ink"] {
+  --dsw-alias-label-primary: #E8F2ED;
+  --dsw-alias-label-secondary: #A6BAB2;
+  --dsw-alias-label-tertiary: #6E827A;
+  --dsw-alias-border-l1: rgba(232,242,237,.10);
+  --dsw-alias-border-l2: rgba(232,242,237,.20);
+  --dsw-alias-border-l3: rgba(232,242,237,.30);
+  --dsw-alias-bg-base: #0C1312;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.055);
+  --dsw-alias-bg-layer-2: rgba(255,255,255,.07);
+  --dsw-alias-brand-primary: #33E0C0;
+  --dsw-alias-label-primary-foreground: #06231E;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.055);
+  --dsw-alias-settings-card-stroke: rgba(232,242,237,.10);
+  --dsw-alias-state-error-primary: #FF7A66;
+  --dsw-alias-switch-thumb: #06231E;
+  --ios-thm-grad: linear-gradient(135deg, #33E0C0, #3FB6F0);
+  --ios-thm-glow: rgba(51,224,192,.32);
+  --ios-thm-shadow-1: 0 1px 2px rgba(0,0,0,.30), 0 14px 34px -16px rgba(0,0,0,.60);
+  --ios-thm-shadow-2: 0 2px 10px rgba(0,0,0,.42), 0 28px 64px -22px rgba(0,0,0,.72);
+  --ios-thm-chip-bg: rgba(255,255,255,.055);
+  --ios-thm-on-grad: #06231E;
+  background-color: rgba(12,19,18,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(51,224,192,.14), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(63,182,240,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(255,122,102,.06), transparent 60%),
+    radial-gradient(rgba(232,242,237,.08) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+}
+
+/* 页头状态行：宋体匾额 + 釉青竖条 */
+.ios-thm-status { gap: 6px; }
+.ios-thm-status-main {
+  display: inline-flex; align-items: center; gap: 11px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 20px; font-weight: 700; letter-spacing: 4px; line-height: 28px;
+}
+.ios-thm-status-main::before {
+  content: ""; flex: none; width: 4px; height: 20px; border-radius: 999px;
+  background: var(--ios-thm-grad);
+  box-shadow: 0 4px 12px -2px var(--ios-thm-glow);
+}
+
+/* 卡片：青瓷琉璃面 */
+.ios-thm-card {
+  border: 1px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: 22px;
+  padding: 20px 22px;
+  background: var(--dsw-alias-settings-card-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: var(--ios-thm-shadow-1);
+}
+.ios-thm-card-title {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 16px; font-weight: 700; letter-spacing: 3px; line-height: 24px;
+}
+.ios-thm-card-title::before {
+  content: ""; flex: none; width: 4px; height: 16px; border-radius: 999px;
+  background: var(--ios-thm-grad);
+}
+.ios-thm-card-sub { margin: 5px 0 14px; font-size: 12.5px; line-height: 1.8; color: var(--dsw-alias-label-secondary); }
+
+/* 主题芯片 */
+.ios-thm-tgrid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.ios-thm-tchip {
+  padding: 9px 12px; border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-primary);
+  transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s, background-color .2s, box-shadow .25s;
+}
+.ios-thm-tchip:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
+}
+.ios-thm-tchip-active {
+  border-color: transparent;
+  background: var(--ios-thm-grad);
+  color: var(--ios-thm-on-grad);
+  box-shadow: 0 10px 22px -10px var(--ios-thm-glow), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.ios-thm-tchip-active:hover { background: var(--ios-thm-grad); }
+.ios-thm-tcheck { width: 14px; height: 14px; font-size: 9px; background: var(--ios-thm-on-grad); color: var(--dsw-alias-brand-primary); }
+.ios-thm-tname { letter-spacing: .3px; }
+.ios-thm-group-name { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; letter-spacing: 1.5px; }
+.ios-thm-group-head { gap: 8px; margin-bottom: 10px; }
+
+/* 展开 / 收起：胶囊次按钮 */
+.ios-thm-more {
+  margin-top: 14px; padding: 7px 16px;
+  border: 1px solid var(--dsw-alias-border-l2); border-radius: 999px;
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px; letter-spacing: .5px;
+  transition: color .2s, border-color .2s, background-color .2s, transform .2s;
+}
+.ios-thm-more:hover {
+  color: var(--dsw-alias-brand-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
+}
+.ios-thm-more:active { transform: scale(.97); }
+
+/* 通用胶囊 / 预设 / 次按钮 */
+.ios-thm-chip {
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-secondary);
+}
+.ios-thm-chip:hover { color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent); }
+.ios-thm-chip-active,
+.ios-thm-chip-active:hover {
+  background: var(--ios-thm-grad); border-color: transparent;
+  color: var(--ios-thm-on-grad);
+  box-shadow: 0 8px 18px -8px var(--ios-thm-glow);
+}
+.ios-thm-preset {
+  padding: 7px 16px; border-radius: 999px; border-color: transparent;
+  background: var(--ios-thm-grad); color: var(--ios-thm-on-grad);
+  box-shadow: 0 10px 22px -10px var(--ios-thm-glow);
+}
+.ios-thm-preset:hover { background: var(--ios-thm-grad); filter: brightness(1.04); }
+.ios-thm-textbtn {
+  padding: 7px 16px; border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-secondary);
+  transition: color .2s, border-color .2s, background-color .2s, transform .2s;
+}
+.ios-thm-textbtn:hover {
+  color: var(--dsw-alias-brand-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
+}
+.ios-thm-textbtn:active { transform: scale(.97); }
+
+/* 拖放区 / 缩略图 / 开关 */
+.ios-thm-drop {
+  border: 1px dashed var(--dsw-alias-border-l3); border-radius: 16px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 55%, transparent);
+}
+.ios-thm-drop:focus-visible,
+.ios-thm-drop-over { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); }
+.ios-thm-bg-thumb { border-radius: 12px; border-color: var(--dsw-alias-border-l1); }
+.ios-thm-bg-item-active .ios-thm-bg-thumb { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 35%, transparent); }
+.ios-thm-switch { transition: background-color .2s; }
+.ios-thm-switch-knob { box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.ios-thm-range { accent-color: var(--dsw-alias-brand-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-thm-shell *, .ios-thm-shell *::before, .ios-thm-shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
 `;
 
 // ==== 09-assemble.js ====
@@ -6501,23 +7217,32 @@ html[data-ios-bg-instant] body::after { transition: none !important; }
 
         bgBootstrap();
 
-        // settings.section 在 rc.1 仍是受支持的第三方入口（契约 list/root，id 必填、
-        // order 升序、label 支持 thunk）。id/order 与官方五个 section 都不冲突。
-        // 文案必须是「外观与壁纸」而不是「外观」：官方 General 页里已经有一行叫「外观」
-        //（settings.general.item id='appearance'），两个同名入口会让用户不知道该点哪个。
-        // icon 不注册 —— 宿主会降级成齿轮 IconSettingsOutlineMedium(16)，语义合适。
-        const disposeSection = ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
-          id: SECTION_ID,
-          order: SECTION_ORDER,
-          label: () => '外观与壁纸',
+        // —— 入口：左侧栏主导航（sidebar.panellist + main）——
+        //
+        // 2.4.0 从 设置 → 外观与壁纸（settings.section）搬到这里。
+        // 跟「歸藏设计」「技能管理」同一套做法：sidebar.panellist 挂一行
+        // （图标 + 名字），main 是 keyed 槽，按同一个 id 派发整页面板。
+        // 两处的 id 必须一致（PANEL_ID）—— 宿主要靠它把导航行与面板对上。
+        //
+        // 注意 sidebar.panellist 的 id 是新起的（theme-wallpaper），
+        // 没占用别的插件的格子，也不会把谁的入口顶掉。
+        const disposePanelRow = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: PANEL_ID,
+          order: PANEL_ORDER,
+          label: () => PANEL_LABEL,
+        }, PanelIcon));
+        const disposePanelPage = ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: PANEL_ID,
         }, AppPage));
 
         const disposeStyle = installStyles();
 
         return () => {
           try { bgTeardown(); } catch (e) { /* 忽略 */ }
-          try { disposeSection(); } catch (e) { /* 忽略 */ }
+          try { disposePanelRow(); } catch (e) { /* 忽略 */ }
+          try { disposePanelPage(); } catch (e) { /* 忽略 */ }
           try { disposeStyle(); } catch (e) { /* 忽略 */ }
           try { disposeThemeChange(); } catch (e) { /* 忽略 */ }
           // 主题层与元素级 CSS 都要撤：令牌层撤不干净会让宿主一直用插件的配色。

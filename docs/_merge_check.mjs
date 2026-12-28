@@ -16,6 +16,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// 保留集之外显式新增的主题（不来自历史备份，如「玉润青瓷」）。
+// 新增主题必须在这里登记，防止拼写错误被当成「新主题」混过去。
+const ADDED_THEMES = new Set(['jade', 'dai', 'ink']);
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const SRC_DATA = path.join(HERE, 'src', '02-theme-data.js');
@@ -76,18 +80,22 @@ console.log('  历史：内置 ' + oldBuiltin.length + ' + IP ' + oldIp.length +
 console.log('  现在：内置 ' + keepBuiltin.length + ' + IP ' + keepIp.length + ' = ' + keepIds.size + ' 套');
 console.log('  映射：' + mergeKeys.length + ' 条');
 ok('保留集不是空壳', keepIds.size >= 10, keepIds.size + ' 套');
-ok('保留集是历史集的子集',
-  [...keepIds].every((id) => oldIds.has(id)),
-  [...keepIds].filter((id) => !oldIds.has(id)).join(','));
+const addedAll = [...keepIds].filter((id) => !oldIds.has(id));
+const unknownAdded = addedAll.filter((id) => !ADDED_THEMES.has(id));
+ok('保留集是历史子集 + 显式新增主题',
+  unknownAdded.length === 0,
+  '未登记的新 id：' + unknownAdded.join(','));
+if (addedAll.length) console.log('  显式新增：' + addedAll.join(', '));
 
 console.log('\n[2] 每条被删的主题都有归宿');
 const removed = [...oldIds].filter((id) => !keepIds.has(id));
+const retainedOld = [...keepIds].filter((id) => oldIds.has(id));
 const orphans = removed.filter((id) => !Object.prototype.hasOwnProperty.call(THEME_MERGE, id));
 ok('被删的 ' + removed.length + ' 套全部有映射', orphans.length === 0,
   orphans.length ? '漏了：' + orphans.join(',') : '');
 ok('被删数量与数据段一致',
-  removed.length === (oldIds.size - keepIds.size),
-  removed.length + ' vs ' + (oldIds.size - keepIds.size));
+  removed.length === (oldIds.size - retainedOld.length),
+  removed.length + ' vs ' + (oldIds.size - retainedOld.length));
 
 console.log('\n[3] 映射目标必须站得住');
 const badTargets = mergeKeys.filter((k) => !keepIds.has(THEME_MERGE[k]));

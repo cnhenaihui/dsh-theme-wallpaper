@@ -33,7 +33,7 @@
  *  · 壁纸只透窗口底与侧栏（bg-base / sidebar-fill）。控件级表面（bg-layer-1）
  *    是整页共用底，一旦半透明化就是满屏字体重叠 —— 详见 07-css.js 那段禁令注释。
  *
- * 机制参照 dsh-opencode-palette 的成熟路径：settings.section 注册设置页、
+ * 机制参照 dsh-opencode-palette 的成熟路径：侧栏主导航注册页面（sidebar.panellist + main）、
  * theme.overrideTokens 叠加令牌层 + <style> 注入元素级规则（双写）、
  * localStorage 持久化、IndexedDB 存图、ctx.effect 清理。
  */
@@ -50,8 +50,14 @@ window.__ModuleLoader__.load({
     // 它是用户数据在磁盘上的地址：改了等于把已选主题、壁纸参数、导入的图片
     // 全部丢掉，且无法找回。存储键是内部实现细节，不需要跟包名一致。
     const STORAGE_KEY = 'dsh-ios-theme:v1';
-    const SECTION_ID = 'appearance';
-    const SECTION_ORDER = 25;
+    // —— 侧栏主导航入口（sidebar.panellist + main）——
+    // 之前挂在 设置 → 外观与壁纸（settings.section）。2.4.0 改成左侧栏导航里
+    // 直接一行，跟「歸藏设计」「技能管理」同一套做法：用户不用先进设置翻页。
+    // panelId 同时是 sidebar.panellist 那条的 id 与 main 面板的 key ——
+    // 两处必须一致，宿主按 id 把导航行选中的面板派发过来。
+    const PANEL_ID = 'theme-wallpaper';
+    const PANEL_LABEL = '外观与壁纸';
+    const PANEL_ORDER = 9;
     const STYLE_ATTR = 'data-ios-theme-style';
 
     // —— 背景图（壁纸）——

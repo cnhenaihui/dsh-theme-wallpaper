@@ -22,6 +22,15 @@ const checks = [
   ['预设常量', 'BG_PRESETS'],
   ['壁纸只降窗口底', '--ios-bg-base-raw'],
   ['壁纸只降侧栏', '--ios-bg-side-raw'],
+  ['侧栏导航行槽位', "'sidebar.panellist'"],
+  ['主面板槽位', "name: 'main'"],
+  ['侧栏图标组件', 'function PanelIcon'],
+  ['主面板滚动壳', '.ios-thm-shell'],
+  ['主题折叠开关', 'ios-thm-more'],
+  ['折叠态按 delegated 取透光主题', "s.key === 'transparent'"],
+  // 标题栏色差修复：壁纸层在 Windows 标题栏模式下从标题栏下方开始铺。
+  // 少了这条，标题栏透壁纸、按钮区不透，两者交界又会出现色差。
+  ['标题栏色差修复', 'html[data-windows-titlebar][data-ios-bg="on"] body::before'],
 ];
 
 // —— 必须不存在的（叠印禁令）——
@@ -47,6 +56,9 @@ const forbidden = [
   ['启动层快照键残留', /dsh-theme-wallpaper:boot/],
   ['启动层开关函数残留', /\bsetBootEnabled\b|\bbootPersistMode\b|\bbootPersistSnapshot\b/],
   ['启动层界面残留', /启动过渡画面/],
+  // 2.4.0 把入口从设置页搬到侧栏：settings.section 的注册应当彻底消失，
+  // 否则会出现「设置里一份、侧栏里一份」两个入口。
+  ['settings.section 旧入口残留', /'settings\.section'/],
 ];
 
 let bad = 0;

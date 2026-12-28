@@ -277,6 +277,27 @@
     }
 
     // —— 变量与遮罩 ——
+    /**
+     * 当前主题是否允许壁纸「透出来」。
+     *
+     * 壁纸透出层会用带 !important 的 CSS 规则把 --dsw-alias-bg-base 与
+     * --dsw-specific-sidebar-fill 改成半透明 —— 它不看 overrideTokens 的层序，
+     * 只要 data-ios-bg-surface="on" 就压过主题的实色画布。所以必须按主题判断：
+     *  · 委托画布主题（透光橙 / 跟随系统）：主题不写画布令牌，壁纸天然可见 → true；
+     *  · 用户打开「忽略主题背景」：任何主题都让壁纸压在主题之上 → true；
+     *  · 其余实色主题（青瓷 / 黛蓝 / 玄墨 / 其它内置与 IP）：实色画布应盖住壁纸 → false。
+     * 若不判断，实色主题的侧栏会被半透明化，浅色壁纸透进侧栏，浅字压浅底糊成一片。
+     */
+    function bgSurfaceOverridesTheme() {
+      if (state.bgIgnoreTheme) return true;
+      try {
+        const render = renderTheme(state.theme);
+        return !!(render && render.delegated);
+      } catch (e) {
+        return false;
+      }
+    }
+
     function bgApplyVars() {
       if (typeof document === 'undefined') return;
       const root = document.documentElement;
@@ -297,6 +318,14 @@
         bgSetVar('--ios-bg-base-alpha', null);
         bgSetVar('--ios-bg-side-alpha', null);
         bgCurrentId = null;
+        return;
+      }
+      // 实色主题（未开「忽略主题背景」）：壁纸被主题画布盖住 —— 不挂壁纸层。
+      // 图片变量保留，等用户开「忽略主题背景」或切到透光橙时立即恢复显示。
+      if (!bgSurfaceOverridesTheme()) {
+        delete root.dataset.iosBg;
+        delete root.dataset.iosBgXfade;
+        delete root.dataset.iosBgInstant;
         return;
       }
       root.dataset.iosBg = 'on';
@@ -555,9 +584,17 @@
           bgDiag.layers = '';
           return;
         }
-        // 主路径：让 CSS 里那条 !important 规则生效（压掉 body 的 inline 令牌）
-        document.documentElement.dataset.iosBgSurface = 'on';
-        bgDiag.layers = '窗口底+侧栏';
+        // 主路径：让 CSS 里那条 !important 规则生效（压掉 body 的 inline 令牌）。
+        // 只在「壁纸应当压过主题」时挂：委托画布主题（透光橙）或用户开了忽略主题背景。
+        // 实色主题默认要盖住壁纸 —— 否则 !important 规则会把侧栏令牌半透明化，
+        // 浅色壁纸透进侧栏，浅色文字在浅底上糊成一片。
+        if (bgSurfaceOverridesTheme()) {
+          document.documentElement.dataset.iosBgSurface = 'on';
+          bgDiag.layers = '窗口底+侧栏';
+        } else {
+          try { delete document.documentElement.dataset.iosBgSurface; } catch (e) { /* 忽略 */ }
+          bgDiag.layers = '主题实色画布（壁纸被盖住）';
+        }
         // 诊断文案带上下文：darwin / reduce 下所见与滑块值不同，得能解释
         const notes = [];
         if (bgPrefersReducedTransparency()) {

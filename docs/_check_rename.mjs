@@ -20,7 +20,7 @@ const patch = read('cordis.patch.yml');
 
 console.log('【新标识必须就位】');
 ok('包名', pkg.name === '@cnhenaihui/dsh-theme-wallpaper', pkg.name);
-ok('版本 2.3.0', pkg.version === '2.3.0', pkg.version);
+ok('版本 2.4.2', pkg.version === '2.4.2', pkg.version);
 ok('仓库地址', pkg.repository.url.includes('dsh-theme-wallpaper'), pkg.repository.url);
 ok('homepage', pkg.homepage.includes('dsh-theme-wallpaper'));
 ok('bugs 地址', pkg.bugs.url.includes('dsh-theme-wallpaper'));
@@ -61,7 +61,7 @@ ok('写了改名说明', readme.includes('Renamed / 已改名'));
 ok('写了升级章节', readme.includes('Upgrading from `dsh-ios-theme`'));
 ok('升级表列出存储键未变', readme.includes('dsh-ios-theme:v1') && readme.includes('**no**'));
 ok('写了壁纸透出边界', readme.includes('How the wallpaper shows through'));
-ok('断言数已更新', readme.includes('165'));
+ok('断言数已更新', readme.includes('206'));
 
 console.log('');
 console.log(bad === 0 ? '  结论：改名彻底，用户数据地址完好' : '  结论：有 ' + bad + ' 项不合规');

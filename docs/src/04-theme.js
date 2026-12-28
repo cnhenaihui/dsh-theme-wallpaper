@@ -275,6 +275,9 @@
       // 由调用方在末尾统一 notify 一次，不在这里重复触发设置页重渲染。
       layersBusy += 1;
       try {
+        // 壁纸显隐跟着主题走：实色主题（青瓷 / 黛蓝 / 玄墨 等）在未开「忽略主题背景」时
+        // 应把壁纸完全盖住，只有透光橙 / 跟随系统 / 忽略开关打开时才让壁纸透出来。
+        bgApplyVars();
         if (state.bgIgnoreTheme) {
           applyTheme();
           bgApplySurface();

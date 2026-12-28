@@ -62,9 +62,6 @@
         active ? h('span', { className: 'ios-thm-tcheck', 'aria-hidden': 'true' }, '\u2713') : null);
     }
 
-    // —— 主题卡片：按色系分组 ——
-    // 分组由引擎的 grouping 模块算（hue 聚成 9 组），这里只管画。
-    // 62 套平铺找起来累，分组 + 组色标题是 opencode-palette 验证过的信息组织方式。
     const GROUP_LABELS = {
       warm: '暖色',
       'yellow-green': '黄绿',
@@ -77,7 +74,15 @@
       special: '特殊',
     };
 
+    // —— 主题卡片：默认只展示「透光」主题，其余折叠 ——
+    // 用户明确只要透光橙那一套做日常使用，其他 21 套藏进折叠区，
+    // 点「展开全部」才显示。这样首屏只有一行，不用在几十个芯片里找。
+    //
+    // 默认项按 delegated 语义取（sections 里的 transparent 组），不硬编码 id ——
+    // 透光橙是唯一把画布交给宿主、能让壁纸透出来的主题，正是用户要留下的那一个。
+    // 以后若再加委托画布主题，也会自动进默认视图。
     function ThemeCard() {
+      const [showAll, setShowAll] = useState(false);
       const mode = currentMode();
       const groups = GROUPING.themeGroups(mode);
 
@@ -102,26 +107,59 @@
         sections.push({ key: 'ip', label: 'IP 预置', color: '#8B8B95', chips: ipChips });
       }
 
-      return h('div', { className: 'ios-thm-card' },
-        h('div', { className: 'ios-thm-card-title' }, '主题'),
-        h('div', { className: 'ios-thm-card-sub' },
-          '62 套配色，每套自带 Markdown 与代码高亮色；另有「跟随系统」不覆盖任何颜色。切换后立即生效，明暗跟随宿主。'),
-        sections.map((sec) => h('div', { key: sec.key, className: 'ios-thm-group' },
+      // 主题总数从数据本身算，不写死 —— 2.3.0 合并主题后是 22 套，写死就会说错。
+      const themeTotal = Object.keys(THEMES).length + ipPresetIds().length;
+
+      // 默认展示组：transparent（透光橙）+ 设计规范的三套东方主题
+      // 「玉润青瓷 / 黛蓝 / 玄墨」。用 filter 不用 find —— 以后再加委托画布主题，
+      // 一起进默认视图，不漏；三套规范主题是实色，不进 transparent 组，按 id 显式并入首屏；
+      // 其余主题仍收在「展开全部」后面。
+      const FEATURED_EXTRA = ['jade', 'dai', 'ink'];
+      const allChips = sections.reduce((out, s) => out.concat(s.chips), []);
+      const featuredChips = sections
+        .filter((s) => s.key === 'transparent')
+        .reduce((out, s) => out.concat(s.chips), [])
+        // 按 FEATURED_EXTRA 的声明顺序并入（青瓷 → 黛蓝 → 玄墨），
+        // 不随色系分组的字母序漂移，首屏顺序就是规范里的主题顺序。
+        .concat(FEATURED_EXTRA
+          .map((id) => allChips.find((c) => c.id === id))
+          .filter(Boolean));
+
+      const renderChip = (c) => h(ThemeChip, {
+        key: c.id,
+        id: c.id,
+        name: c.name,
+        colors: c.colors,
+        active: state.theme === c.id,
+        onSelect: setTheme,
+      });
+
+      // 展开/收起按钮。aria-expanded 让读屏知道当前是哪种状态。
+      const toggle = h('button', {
+        type: 'button',
+        className: 'ios-thm-more',
+        'aria-expanded': showAll,
+        onClick: () => setShowAll(!showAll),
+      }, showAll ? '收起主题 ▴' : '展开全部 ' + themeTotal + ' 套主题 ▾');
+
+      // 折叠态只画透光主题芯片；展开态画完整分组。
+      const themeBody = showAll
+        ? sections.map((sec) => h('div', { key: sec.key, className: 'ios-thm-group' },
           h('div', { className: 'ios-thm-group-head' },
             h('span', { className: 'ios-thm-group-dot', style: { backgroundColor: sec.color } }),
             h('span', { className: 'ios-thm-group-name' }, sec.label),
             h('span', { className: 'ios-thm-group-count' }, String(sec.chips.length))),
-          // role=radiogroup：让读屏把这一格当成「单选组」，配合芯片上的 role=radio。
-          // aria-label 用分组名，否则读屏只念「单选按钮组」不说是哪一组。
           h('div', { className: 'ios-thm-tgrid', role: 'radiogroup', 'aria-label': sec.label },
-            sec.chips.map((c) => h(ThemeChip, {
-              key: c.id,
-              id: c.id,
-              name: c.name,
-              colors: c.colors,
-              active: state.theme === c.id,
-              onSelect: setTheme,
-            }))))));
+            sec.chips.map(renderChip))))
+        : h('div', { className: 'ios-thm-tgrid', role: 'radiogroup', 'aria-label': '精选主题' },
+          featuredChips.map(renderChip));
+
+      return h('div', { className: 'ios-thm-card' },
+        h('div', { className: 'ios-thm-card-title' }, '主题'),
+        h('div', { className: 'ios-thm-card-sub' },
+          themeTotal + ' 套配色，每套自带 Markdown 与代码高亮色；另有「跟随系统」不覆盖任何颜色。切换后立即生效，明暗跟随宿主。'),
+        themeBody,
+        toggle);
     }
 
     // —— 主题状态行（只读）——
@@ -161,7 +199,33 @@
         }, h('span', { className: 'ios-thm-switch-knob' })));
     }
 
-    // —— 设置页主体 ——
+    // —— 左侧栏导航图标 ——
+    // sidebar.panellist 的 owner 会传 { size, active } 过来（见 slot 的 ownerProps）。
+    // 画一个「色盘」：圆环 + 三颗色点 —— 表达「配色 + 外观」，与主题设置语义对得上。
+    // 描当前色（currentColor），这样浅色/深色/选中态都自动跟随宿主，不用判断 active。
+    function PanelIcon(props) {
+      const s = (props && props.size) || 18;
+      return h('svg', {
+        width: s,
+        height: s,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.5,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+        focusable: 'false',
+      },
+        h('circle', { key: 'c', cx: 12, cy: 12, r: 9 }),
+        h('circle', { key: 'a', cx: 8.6, cy: 9.2, r: 1.1, fill: 'currentColor', stroke: 'none' }),
+        h('circle', { key: 'b', cx: 15.4, cy: 9.2, r: 1.1, fill: 'currentColor', stroke: 'none' }),
+        h('circle', { key: 'd', cx: 12, cy: 15.2, r: 1.1, fill: 'currentColor', stroke: 'none' }));
+    }
+
+    // —— 主面板页面（原来是设置页 section，2.4.0 改成侧栏导航的 main 面板）——
+    // main 面板与原来 settings.section 的容器不同：这里是整块中央区（可能很高，
+    // 需要自己滚动）。套一层 .ios-thm-shell：撑满、可滚动、左右居中限宽。
     function AppPage() {
       const [, force] = useState(0);
       useEffect(() => {
@@ -173,12 +237,16 @@
         };
       }, []);
 
-      return h('div', { className: 'ios-thm-page' },
-        h('div', { className: 'ios-thm-status' },
-          h('div', { className: 'ios-thm-status-main' }, themeStatusText()),
-          h('div', { className: 'ios-thm-status-hint' },
-            '明暗与字体由「通用设置 → 外观」控制，本页只负责配色与壁纸。')),
-        h(ThemeCard, null),
-        h(IgnoreThemeRow, null),
-        h(BgCard, null));
+      // data-skin：面板皮肤跟随所选主题 —— 黛蓝走冷调靛蓝、玄墨走深色青玉；
+      // 其余主题交给 CSS 按宿主明暗默认（浅=青瓷、深=玄墨）。
+      const skin = state.theme === 'dai' ? 'dai' : state.theme === 'ink' ? 'ink' : '';
+      return h('div', { className: 'ios-thm-shell', 'data-skin': skin || undefined },
+        h('div', { className: 'ios-thm-page' },
+          h('div', { className: 'ios-thm-status' },
+            h('div', { className: 'ios-thm-status-main' }, themeStatusText()),
+            h('div', { className: 'ios-thm-status-hint' },
+              '明暗与字体由「通用设置 → 外观」控制，本页只负责配色与壁纸。')),
+          h(ThemeCard, null),
+          h(IgnoreThemeRow, null),
+          h(BgCard, null)));
     }

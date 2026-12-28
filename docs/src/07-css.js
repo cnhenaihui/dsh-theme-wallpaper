@@ -8,10 +8,14 @@
     // ══════════════════════════════════════════════════════════════════════════
 
     const CSS = `
-/* ===== 1. 设置页 UI ===== */
-/* 卡片走宿主为设置页专门准备的语义令牌（settings-card-fill / -stroke），
+/* ===== 1. 页面 UI（2.4.0：侧栏主导航的 main 面板，不再是设置页 section）===== */
+/* 外层壳：main 面板占满中央区，高可能超出视口 —— 自己滚动、内容限宽居中。
+   没有这层的话内容会贴着窗口边，长列表也没有滚动条（面板本身不滚动）。 */
+.ios-thm-shell { height: 100%; width: 100%; overflow: auto; box-sizing: border-box; padding: 28px 32px 56px; }
+.ios-thm-shell *, .ios-thm-shell *::before, .ios-thm-shell *::after { box-sizing: border-box; }
+/* 卡片走宿主为设置页面准备的语义令牌（settings-card-fill / -stroke），
    而不是手写 bg-layer-1 + border-l1 —— 前者会跟着 NEXT 的卡片规范走。 */
-.ios-thm-page { display: flex; flex-direction: column; gap: 14px; padding: 2px 0 8px; }
+.ios-thm-page { display: flex; flex-direction: column; gap: 14px; padding: 0; width: 100%; max-width: 960px; margin: 0 auto; }
 .ios-thm-card { border: 1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l1)); border-radius: var(--dsw-radius-lg, 16px); background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-1)); padding: 16px; }
 
 /* 页头状态行：刻意不用卡片样式，与设置行同级（13px / 20px 行高）。
@@ -70,6 +74,22 @@
 /* 名称占满剩余宽度并在超长时省略，勾号才能稳定贴到右侧 ——
    否则名称短的主题会把勾号顶到中间，一行芯片里勾号位置忽左忽右。 */
 .ios-thm-tname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 展开/收起按钮：默认视图只留透光橙，其余主题藏在这行后面。
+   做成低调的纯文字行，不抢主题芯片的视觉；focus 环跟其它按钮一致。 */
+.ios-thm-more {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.ios-thm-more:hover { color: var(--dsw-alias-label-primary); }
+.ios-thm-more:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent); border-radius: 4px; }
 /* 滑块说明行：讲清「往哪边调、代价是什么」，不是复述数值。 */
 .ios-thm-slider-hint { margin-top: 4px; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
 
@@ -210,6 +230,20 @@ html[data-ios-bg="on"] body::after {
   will-change: opacity;
 }
 
+/* Windows 标题栏色差修复（2.4.2）
+   宿主的标题栏（.frame::before）用 --dsw-specific-sidebar-fill 铺底，
+   而插件把这个令牌改成了半透明 → 标题栏透出壁纸，变成浅蓝/浅灰；
+   右侧三个窗口按钮是 Electron 主进程原生绘制，不走 web CSS，保持白色。
+   两种渲染路径颜色对不上，交界就是一块突兀的色差。
+
+   修法：让壁纸层从标题栏下方才开始铺，标题栏那条带底下没有壁纸，
+   半透明令牌透出的就是宿主窗口底（接近原生按钮区的白色），色差消失。
+   只用 html 上的 [data-windows-titlebar] 稳定属性，不碰宿主哈希类名。 */
+html[data-windows-titlebar][data-ios-bg="on"] body::before,
+html[data-windows-titlebar][data-ios-bg="on"] body::after {
+  top: var(--dsh-windows-titlebar-height, 0px);
+}
+
 html[data-ios-bg="on"] body::after {
   background-image: linear-gradient(var(--ios-bg-scrim, transparent), var(--ios-bg-scrim, transparent)), var(--ios-bg-b, none);
   opacity: 0;
@@ -245,4 +279,312 @@ html[data-ios-bg-instant] body::after { transition: none !important; }
 .ios-thm-slider-value { font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
 .ios-thm-range { width: 100%; margin: 6px 0 0; accent-color: var(--dsw-alias-brand-primary); }
 .ios-thm-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+/* ===== 5. 玉润东方 · 青瓷（面板皮肤，作用域 .ios-thm-shell）=====
+   面板固定使用规范的青瓷色板（浅色）/ 玄墨色板（深色）。
+   通过作用域内重定义 --dsw-* 语义令牌实现，不碰宿主全局样式；
+   形态（圆角 / 琉璃 / 宋体 / 柔影）对齐 UI-DESIGN-SPEC。 */
+.ios-thm-shell {
+  --dsw-alias-label-primary: #20302B;
+  --dsw-alias-label-secondary: #51625B;
+  --dsw-alias-label-tertiary: #8B988F;
+  --dsw-alias-border-l1: rgba(32,48,43,.09);
+  --dsw-alias-border-l2: rgba(32,48,43,.17);
+  --dsw-alias-border-l3: rgba(32,48,43,.26);
+  --dsw-alias-bg-base: #F3F1E8;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.72);
+  --dsw-alias-bg-layer-2: #EDEBE0;
+  --dsw-alias-brand-primary: #0E9484;
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.72);
+  --dsw-alias-settings-card-stroke: rgba(32,48,43,.09);
+  --dsw-alias-state-error-primary: #D4573F;
+  --dsw-alias-switch-thumb: #ffffff;
+  --dsw-radius-sm: 9px;
+  --dsw-radius-md: 13px;
+  --dsw-radius-lg: 20px;
+  --ios-thm-grad: linear-gradient(135deg, #12A594, #0E7C86);
+  --ios-thm-glow: rgba(14,148,132,.38);
+  --ios-thm-shadow-1: 0 1px 2px rgba(28,46,40,.05), 0 12px 30px -16px rgba(28,46,40,.22);
+  --ios-thm-shadow-2: 0 2px 8px rgba(28,46,40,.06), 0 26px 52px -20px rgba(18,84,74,.30);
+  --ios-thm-chip-bg: rgba(255,255,255,.55);
+  --ios-thm-on-grad: #ffffff;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--dsw-alias-label-primary);
+  background-color: rgba(243,241,232,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(18,165,148,.16), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(122,104,184,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(212,87,63,.07), transparent 60%),
+    radial-gradient(rgba(32,48,43,.10) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+/* 玄墨深色：宿主切到深色时自动换用规范 ink 色板 */
+body[data-ds-dark-theme] .ios-thm-shell {
+  --dsw-alias-label-primary: #E8F2ED;
+  --dsw-alias-label-secondary: #A6BAB2;
+  --dsw-alias-label-tertiary: #6E827A;
+  --dsw-alias-border-l1: rgba(232,242,237,.10);
+  --dsw-alias-border-l2: rgba(232,242,237,.20);
+  --dsw-alias-border-l3: rgba(232,242,237,.30);
+  --dsw-alias-bg-base: #0C1312;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.055);
+  --dsw-alias-bg-layer-2: rgba(255,255,255,.07);
+  --dsw-alias-brand-primary: #33E0C0;
+  --dsw-alias-label-primary-foreground: #06231E;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.055);
+  --dsw-alias-settings-card-stroke: rgba(232,242,237,.10);
+  --dsw-alias-state-error-primary: #FF7A66;
+  --dsw-alias-switch-thumb: #06231E;
+  --ios-thm-grad: linear-gradient(135deg, #33E0C0, #3FB6F0);
+  --ios-thm-glow: rgba(51,224,192,.32);
+  --ios-thm-shadow-1: 0 1px 2px rgba(0,0,0,.30), 0 14px 34px -16px rgba(0,0,0,.60);
+  --ios-thm-shadow-2: 0 2px 10px rgba(0,0,0,.42), 0 28px 64px -22px rgba(0,0,0,.72);
+  --ios-thm-chip-bg: rgba(255,255,255,.055);
+  --ios-thm-on-grad: #06231E;
+  background-color: rgba(12,19,18,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(51,224,192,.14), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(63,182,240,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(255,122,102,.06), transparent 60%),
+    radial-gradient(rgba(232,242,237,.08) 1.2px, transparent 1.3px);
+}
+
+/* ===== 5.1 规范三主题的专属面板皮肤（跟随所选主题，data-skin 由 AppPage 写入）===== */
+/* 黛蓝：冷调雾蓝底 + 靛蓝紫渐变，现代理性（规范 dai 令牌） */
+.ios-thm-shell[data-skin="dai"] {
+  --dsw-alias-label-primary: #1F2740;
+  --dsw-alias-label-secondary: #525D78;
+  --dsw-alias-label-tertiary: #8A93AC;
+  --dsw-alias-border-l1: rgba(31,39,64,.09);
+  --dsw-alias-border-l2: rgba(31,39,64,.17);
+  --dsw-alias-border-l3: rgba(31,39,64,.26);
+  --dsw-alias-bg-base: #F1F4FA;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.74);
+  --dsw-alias-bg-layer-2: #E9EEF9;
+  --dsw-alias-brand-primary: #4C6EF5;
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.74);
+  --dsw-alias-settings-card-stroke: rgba(31,39,64,.09);
+  --dsw-alias-state-error-primary: #D4573F;
+  --dsw-alias-switch-thumb: #ffffff;
+  --ios-thm-grad: linear-gradient(135deg, #4C6EF5, #7057E8);
+  --ios-thm-glow: rgba(76,110,245,.38);
+  --ios-thm-shadow-1: 0 1px 2px rgba(31,39,64,.05), 0 12px 30px -16px rgba(40,56,120,.22);
+  --ios-thm-shadow-2: 0 2px 8px rgba(31,39,64,.07), 0 26px 52px -20px rgba(56,72,170,.32);
+  --ios-thm-chip-bg: rgba(255,255,255,.60);
+  --ios-thm-on-grad: #ffffff;
+  background-color: rgba(241,244,250,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(76,110,245,.16), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(112,87,232,.12), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(194,146,63,.08), transparent 60%),
+    radial-gradient(rgba(31,39,64,.10) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+}
+/* 黛蓝 · 夜：宿主深色时的派生变体（冷蓝深底 + 亮靛蓝紫） */
+body[data-ds-dark-theme] .ios-thm-shell[data-skin="dai"] {
+  --dsw-alias-label-primary: #E9EEFA;
+  --dsw-alias-label-secondary: #A7B1CC;
+  --dsw-alias-label-tertiary: #707A96;
+  --dsw-alias-border-l1: rgba(233,238,250,.10);
+  --dsw-alias-border-l2: rgba(233,238,250,.20);
+  --dsw-alias-border-l3: rgba(233,238,250,.30);
+  --dsw-alias-bg-base: #0E1220;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.06);
+  --dsw-alias-bg-layer-2: #1B2238;
+  --dsw-alias-brand-primary: #7C93FF;
+  --dsw-alias-label-primary-foreground: #0B1226;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.06);
+  --dsw-alias-settings-card-stroke: rgba(233,238,250,.10);
+  --dsw-alias-state-error-primary: #FF7A66;
+  --dsw-alias-switch-thumb: #0B1226;
+  --ios-thm-grad: linear-gradient(135deg, #7C93FF, #A085FF);
+  --ios-thm-glow: rgba(124,147,255,.36);
+  --ios-thm-shadow-1: 0 1px 2px rgba(0,0,0,.32), 0 14px 34px -16px rgba(0,0,0,.62);
+  --ios-thm-shadow-2: 0 2px 10px rgba(0,0,0,.44), 0 28px 64px -22px rgba(0,0,0,.74);
+  --ios-thm-chip-bg: rgba(255,255,255,.06);
+  --ios-thm-on-grad: #0B1226;
+  background-color: rgba(14,18,32,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(124,147,255,.14), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(160,133,255,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(255,122,102,.06), transparent 60%),
+    radial-gradient(rgba(233,238,250,.08) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+}
+/* 玄墨：规范里只有深色一套，选中即固定深色青玉台面（不随宿主明暗翻转） */
+.ios-thm-shell[data-skin="ink"],
+body[data-ds-dark-theme] .ios-thm-shell[data-skin="ink"] {
+  --dsw-alias-label-primary: #E8F2ED;
+  --dsw-alias-label-secondary: #A6BAB2;
+  --dsw-alias-label-tertiary: #6E827A;
+  --dsw-alias-border-l1: rgba(232,242,237,.10);
+  --dsw-alias-border-l2: rgba(232,242,237,.20);
+  --dsw-alias-border-l3: rgba(232,242,237,.30);
+  --dsw-alias-bg-base: #0C1312;
+  --dsw-alias-bg-layer-1: rgba(255,255,255,.055);
+  --dsw-alias-bg-layer-2: rgba(255,255,255,.07);
+  --dsw-alias-brand-primary: #33E0C0;
+  --dsw-alias-label-primary-foreground: #06231E;
+  --dsw-alias-settings-card-fill: rgba(255,255,255,.055);
+  --dsw-alias-settings-card-stroke: rgba(232,242,237,.10);
+  --dsw-alias-state-error-primary: #FF7A66;
+  --dsw-alias-switch-thumb: #06231E;
+  --ios-thm-grad: linear-gradient(135deg, #33E0C0, #3FB6F0);
+  --ios-thm-glow: rgba(51,224,192,.32);
+  --ios-thm-shadow-1: 0 1px 2px rgba(0,0,0,.30), 0 14px 34px -16px rgba(0,0,0,.60);
+  --ios-thm-shadow-2: 0 2px 10px rgba(0,0,0,.42), 0 28px 64px -22px rgba(0,0,0,.72);
+  --ios-thm-chip-bg: rgba(255,255,255,.055);
+  --ios-thm-on-grad: #06231E;
+  background-color: rgba(12,19,18,.94);
+  background-image:
+    radial-gradient(900px 480px at 6% -12%, rgba(51,224,192,.14), transparent 60%),
+    radial-gradient(820px 460px at 98% -4%, rgba(63,182,240,.10), transparent 58%),
+    radial-gradient(720px 500px at 50% 112%, rgba(255,122,102,.06), transparent 60%),
+    radial-gradient(rgba(232,242,237,.08) 1.2px, transparent 1.3px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: local;
+}
+
+/* 页头状态行：宋体匾额 + 釉青竖条 */
+.ios-thm-status { gap: 6px; }
+.ios-thm-status-main {
+  display: inline-flex; align-items: center; gap: 11px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 20px; font-weight: 700; letter-spacing: 4px; line-height: 28px;
+}
+.ios-thm-status-main::before {
+  content: ""; flex: none; width: 4px; height: 20px; border-radius: 999px;
+  background: var(--ios-thm-grad);
+  box-shadow: 0 4px 12px -2px var(--ios-thm-glow);
+}
+
+/* 卡片：青瓷琉璃面 */
+.ios-thm-card {
+  border: 1px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: 22px;
+  padding: 20px 22px;
+  background: var(--dsw-alias-settings-card-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: var(--ios-thm-shadow-1);
+}
+.ios-thm-card-title {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 16px; font-weight: 700; letter-spacing: 3px; line-height: 24px;
+}
+.ios-thm-card-title::before {
+  content: ""; flex: none; width: 4px; height: 16px; border-radius: 999px;
+  background: var(--ios-thm-grad);
+}
+.ios-thm-card-sub { margin: 5px 0 14px; font-size: 12.5px; line-height: 1.8; color: var(--dsw-alias-label-secondary); }
+
+/* 主题芯片 */
+.ios-thm-tgrid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.ios-thm-tchip {
+  padding: 9px 12px; border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-primary);
+  transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s, background-color .2s, box-shadow .25s;
+}
+.ios-thm-tchip:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
+}
+.ios-thm-tchip-active {
+  border-color: transparent;
+  background: var(--ios-thm-grad);
+  color: var(--ios-thm-on-grad);
+  box-shadow: 0 10px 22px -10px var(--ios-thm-glow), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.ios-thm-tchip-active:hover { background: var(--ios-thm-grad); }
+.ios-thm-tcheck { width: 14px; height: 14px; font-size: 9px; background: var(--ios-thm-on-grad); color: var(--dsw-alias-brand-primary); }
+.ios-thm-tname { letter-spacing: .3px; }
+.ios-thm-group-name { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; letter-spacing: 1.5px; }
+.ios-thm-group-head { gap: 8px; margin-bottom: 10px; }
+
+/* 展开 / 收起：胶囊次按钮 */
+.ios-thm-more {
+  margin-top: 14px; padding: 7px 16px;
+  border: 1px solid var(--dsw-alias-border-l2); border-radius: 999px;
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px; letter-spacing: .5px;
+  transition: color .2s, border-color .2s, background-color .2s, transform .2s;
+}
+.ios-thm-more:hover {
+  color: var(--dsw-alias-brand-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
+}
+.ios-thm-more:active { transform: scale(.97); }
+
+/* 通用胶囊 / 预设 / 次按钮 */
+.ios-thm-chip {
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-secondary);
+}
+.ios-thm-chip:hover { color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent); }
+.ios-thm-chip-active,
+.ios-thm-chip-active:hover {
+  background: var(--ios-thm-grad); border-color: transparent;
+  color: var(--ios-thm-on-grad);
+  box-shadow: 0 8px 18px -8px var(--ios-thm-glow);
+}
+.ios-thm-preset {
+  padding: 7px 16px; border-radius: 999px; border-color: transparent;
+  background: var(--ios-thm-grad); color: var(--ios-thm-on-grad);
+  box-shadow: 0 10px 22px -10px var(--ios-thm-glow);
+}
+.ios-thm-preset:hover { background: var(--ios-thm-grad); filter: brightness(1.04); }
+.ios-thm-textbtn {
+  padding: 7px 16px; border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--ios-thm-chip-bg);
+  color: var(--dsw-alias-label-secondary);
+  transition: color .2s, border-color .2s, background-color .2s, transform .2s;
+}
+.ios-thm-textbtn:hover {
+  color: var(--dsw-alias-brand-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
+}
+.ios-thm-textbtn:active { transform: scale(.97); }
+
+/* 拖放区 / 缩略图 / 开关 */
+.ios-thm-drop {
+  border: 1px dashed var(--dsw-alias-border-l3); border-radius: 16px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 55%, transparent);
+}
+.ios-thm-drop:focus-visible,
+.ios-thm-drop-over { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); }
+.ios-thm-bg-thumb { border-radius: 12px; border-color: var(--dsw-alias-border-l1); }
+.ios-thm-bg-item-active .ios-thm-bg-thumb { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 35%, transparent); }
+.ios-thm-switch { transition: background-color .2s; }
+.ios-thm-switch-knob { box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.ios-thm-range { accent-color: var(--dsw-alias-brand-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-thm-shell *, .ios-thm-shell *::before, .ios-thm-shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
 `;

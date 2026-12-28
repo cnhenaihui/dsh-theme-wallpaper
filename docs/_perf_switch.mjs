@@ -91,7 +91,7 @@ console.log('切主题性能契约\n');
   const before = h.calls.overrideTokens.length;
   ok('P0 启动后两层已注册', before >= 2, before + ' 次');
 
-  const page = h.renderSettingsPage();
+  const page = h.renderSettingsPage({ expanded: true });
   const chips = findChip(page, null, h);
   // 下限而不是定值：主题库会调整（2.3.0 从 62 套精选到 24 套）。
   // 这里要确认的是「设置页真的渲染出了主题列表」，不是具体几套。
@@ -133,7 +133,14 @@ console.log('切主题性能契约\n');
     ok('P5 切主题后壁纸底色 raw 仍在', !!rawAfter, rawAfter || '（空）');
 
     const surfaceOn = h.dom.html.dataset.iosBgSurface;
-    eq('P6 透出开关仍然开着', surfaceOn, 'on');
+    // 透出开关跟着主题类型走：
+    //  · 委托画布主题（透光橙）：开关保持 'on'，壁纸透出；
+    //  · 实色主题（青瓷 / 黛蓝 / 玄墨 / 其它内置与 IP）：实色画布应盖住壁纸，开关关闭。
+    // 旧实现无条件挂 'on'（带 !important 的 CSS 规则压过主题的实色画布），
+    // 会导致侧栏被半透明化、浅色壁纸透进侧栏，浅字压浅底糊成一片 —— 这里钉住修复。
+    const targetIsDelegated = /透光橙/.test(String(target.props.title));
+    if (targetIsDelegated) eq('P6 透光橙：透出开关仍然开着', surfaceOn, 'on');
+    else eq('P6 实色主题：透出开关关闭（壁纸被主题画布盖住）', surfaceOn, undefined);
 
     const bgLayer = h.layers.get('dsh-theme-wallpaper:bg');
     ok('P7 壁纸层没有被撤掉重建（仍在 layers 里）', !!bgLayer);
@@ -159,7 +166,7 @@ console.log('切主题性能契约\n');
   });
   await tick(80);
 
-  const page = h.renderSettingsPage();
+  const page = h.renderSettingsPage({ expanded: true });
   const chips = findChip(page, null, h);
   // 取前 5 个不是当前主题的
   const picks = [];
@@ -172,7 +179,7 @@ console.log('切主题性能契约\n');
 
   const before = h.calls.overrideTokens.length;
   for (const c of picks) {
-    const page2 = h.renderSettingsPage();
+    const page2 = h.renderSettingsPage({ expanded: true });
     const fresh = findChip(page2, null, h);
     const same = fresh && fresh.find((x) => x.props.title === c.props.title);
     if (same) same.props.onClick();
@@ -200,7 +207,7 @@ console.log('切主题性能契约\n');
   ok('P11 启动后有主题层与壁纸层', beforeLayers === 2, beforeLayers + ' 层');
 
   // 'system' 的 css 与 tokens 都是空的，只能靠撤销回到宿主外观
-  const page = h.renderSettingsPage();
+  const page = h.renderSettingsPage({ expanded: true });
   let systemChip = null;
   h.walk(page, (node) => {
     if (node.type === 'button' && node.props && node.props.role === 'radio'

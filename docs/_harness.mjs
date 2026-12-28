@@ -254,9 +254,19 @@ export function loadPlugin(options = {}) {
   if (!captured) throw new Error('插件未调用 __ModuleLoader__.load');
 
   // 最小 React
+  // useState 保持「返回初始值、setter 是空操作」的无状态语义 —— 绝大多数测试
+  // 靠这个特性反复渲染同一组件拿到干净的 DOM。
+  // 例外：2.4.1 起主题卡片默认折叠（useState(false)），性能测试需要展开态。
+  // 用 forceExpandThemes 临时把「布尔 false 初始值」翻成 true，渲染完立刻复位，
+  // 不影响其它测试与其它状态（数字状态不受影响）。
+  let forceExpandThemes = false;
   const React = {
     createElement: (type, props, ...children) => ({ type, props: props || {}, children: children.flat() }),
-    useState: (init) => [typeof init === 'function' ? init() : init, () => {}],
+    useState: (init) => {
+      const v = typeof init === 'function' ? init() : init;
+      if (forceExpandThemes && v === false) return [true, () => {}];
+      return [v, () => {}];
+    },
     useEffect: () => {},
     useRef: (init) => ({ current: init === undefined ? null : init }),
   };
@@ -313,7 +323,7 @@ export function loadPlugin(options = {}) {
     slots: {
       inject(name, cb) { calls.slotRegistrations.push({ name, phase: 'inject' }); cb(); return () => {}; },
       register(options, component) {
-        calls.slotRegistrations.push({ name: options.name, id: options.id, order: options.order, label: typeof options.label === 'function' ? options.label() : options.label, component });
+        calls.slotRegistrations.push({ name: options.name, id: options.id, key: options.key, order: options.order, label: typeof options.label === 'function' ? options.label() : options.label, component });
         return () => {};
       },
     },
@@ -321,12 +331,24 @@ export function loadPlugin(options = {}) {
 
   const dispose = plugin.apply(ctx);
 
-  // 渲染设置页（供验证脚本触发 UI 动作，从而驱动 saveState 等副作用）。
+  // 渲染主面板页（供验证脚本触发 UI 动作，从而驱动 saveState 等副作用）。
+  // 2.4.0 起本插件挂在侧栏导航的 main 面板（keyed），不再是 settings.section。
   // React stub 不渲染子组件，只执行 AppPage 本体 —— 足够拿到按钮的 onClick。
-  function renderSettingsPage() {
-    const reg = calls.slotRegistrations.find((r) => r.name === 'settings.section' && r.id);
-    if (!reg || typeof reg.component !== 'function') throw new Error('settings.section 未注册可渲染组件');
-    return reg.component({ close() {} });
+  function renderSettingsPage(opts) {
+    // 标志持续到下一次 renderSettingsPage 调用，不在这里复位 ——
+    // 组件（ThemeCard）是在调用方随后 walk() 展开时才真正执行 useState 的，
+    // 若这里 finally 复位，walk 看到的就又是折叠态了。
+    forceExpandThemes = !!(opts && opts.expanded);
+    const reg = calls.slotRegistrations.find((r) => r.name === 'main' && r.key && typeof r.component === 'function');
+    if (!reg) throw new Error('main 面板未注册可渲染组件');
+    return reg.component({});
+  }
+
+  // 左侧栏导航那一行（sidebar.panellist）是否注册过 —— 供断言用
+  function renderPanelIcon(size) {
+    const reg = calls.slotRegistrations.find((r) => r.name === 'sidebar.panellist' && r.id && typeof r.component === 'function');
+    if (!reg) return null;
+    return { reg, node: reg.component({ size: size || 18, active: false }) };
   }
 
   // 深度遍历 react-stub 树。
@@ -350,7 +372,7 @@ export function loadPlugin(options = {}) {
     if (node.children) walk(node.children, visit, level + 1);
   }
 
-  return { plugin, ctx, calls, layers, dom, storage, dispose, themeSnapshot, React, renderSettingsPage, walk };
+  return { plugin, ctx, calls, layers, dom, storage, dispose, themeSnapshot, React, renderSettingsPage, renderPanelIcon, walk };
 }
 
 // 等待异步（bgRefreshGallery 等）

@@ -603,10 +603,26 @@ function lastOf(calls, source) {
   ok('U4 主题芯片网格存在', classes.has('ios-thm-tgrid'));
   ok('U5 忽略主题背景开关存在', labels.includes('忽略主题背景'));
   ok('U6 壁纸卡片存在', labels.includes('背景图'));
-  const expectChips = Object.keys(engine.THEMES).length + Object.keys(engine.IP_PRESETS).length + 1;
-  ok('U7 主题芯片数 = 内置 + IP + 跟随系统', chipCount === expectChips,
-    '实际 ' + chipCount + '，期望 ' + expectChips);
-  ok('U8 分组标题存在', classes.has('ios-thm-group-name'));
+  // 2.4.1 起默认折叠：首屏只留精选主题 —— 透光橙 + 规范三主题（玉润青瓷 / 黛蓝 / 玄墨），
+  // 其余主题收进展开区。所以默认 chipCount 是 4，不是全部主题数。
+  ok('U7 折叠态只显示精选主题芯片（透光橙 + 玉润青瓷/黛蓝/玄墨）', chipCount === 4, '实际 ' + chipCount + '，期望 4');
+  ok('U8 折叠态不渲染分组标题', !classes.has('ios-thm-group-name'));
+
+  // 展开按钮：告诉用户还有多少主题藏在后面，并给出无障碍状态。
+  let moreBtn = null;
+  a.walk(page, (node) => {
+    if (node.type === 'button' && typeof node.props.className === 'string'
+      && /ios-thm-more/.test(node.props.className)) moreBtn = node;
+  });
+  ok('U8b 有展开按钮', !!moreBtn);
+  if (moreBtn) {
+    const total = Object.keys(engine.THEMES).length + Object.keys(engine.IP_PRESETS).length;
+    ok('U8c 按钮文案带主题总数', String(moreBtn.children[0]).includes(String(total)),
+      String(moreBtn.children[0]));
+    ok('U8d 折叠态 aria-expanded=false', moreBtn.props['aria-expanded'] === false,
+      String(moreBtn.props['aria-expanded']));
+    ok('U8e 按钮可点击（onClick 存在）', typeof moreBtn.props.onClick === 'function');
+  }
 
   // 每个芯片都要有可读名称，不能出现 undefined / 空串
   const badNames = [];
@@ -716,6 +732,39 @@ function lastOf(calls, source) {
     if (node.type === 'button' && node.props['aria-label'] === '启动过渡画面') staleBootSwitch = node;
   });
   ok('U29 也找不到对应的开关按钮', !staleBootSwitch);
+
+  // —— 侧栏主导航入口（2.4.0 搬家）——
+  // 以前挂 settings.section，现在挂 sidebar.panellist（一行导航）+ main（整块面板）。
+  // 这三条就是钉住搬家结果：少了任一条，入口就点不出来。
+  // 注意：slotRegistrations 里 inject 阶段与 register 阶段各记一条（前者的 id 为空），
+  // 必须挑带 id / key 的那条才算真的注册。
+  const rowReg = a.calls.slotRegistrations.find((r) => r.name === 'sidebar.panellist' && r.id);
+  ok('U30 注册了侧栏导航行（sidebar.panellist）', !!rowReg && !!rowReg.id,
+    rowReg ? JSON.stringify({ id: rowReg.id, order: rowReg.order }) : '未注册');
+  ok('U31 导航行有可读的 label', !!rowReg && typeof rowReg.label === 'string' && rowReg.label.length > 0,
+    rowReg ? String(rowReg.label) : '');
+  const mainReg = a.calls.slotRegistrations.find((r) => r.name === 'main' && r.key);
+  ok('U32 注册了 main 面板', !!mainReg && !!mainReg.key,
+    mainReg ? JSON.stringify({ key: mainReg.key }) : '未注册');
+  ok('U33 导航行 id 与 main key 一致（否则点不到）',
+    !!rowReg && !!mainReg && rowReg.id === mainReg.key,
+    rowReg && mainReg ? rowReg.id + ' vs ' + mainReg.key : '');
+  ok('U34 不再注册 settings.section（已搬家）',
+    !a.calls.slotRegistrations.some((r) => r.name === 'settings.section'));
+
+  const iconOut = a.renderPanelIcon(18);
+  ok('U35 侧栏图标组件可渲染', !!iconOut && !!iconOut.node);
+  if (iconOut) {
+    const svg = iconOut.node;
+    ok('U36 图标是 svg 且用了 currentColor（跟主题走）',
+      svg.type === 'svg' && svg.props && svg.props.stroke === 'currentColor',
+      String(svg.type));
+    ok('U37 图标接受宿主传的 size',
+      svg.props && svg.props.width === 18 && svg.props.height === 18,
+      svg.props ? (svg.props.width + 'x' + svg.props.height) : '');
+    ok('U38 图标对读屏隐藏（旁有文字 label）', svg.props && svg.props['aria-hidden'] === 'true');
+  }
+  ok('U39 主面板自带外层滚动壳（ios-thm-shell）', classes.has('ios-thm-shell'));
 }
 
 // —— 输出 ——

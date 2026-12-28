@@ -48,23 +48,32 @@
 
         bgBootstrap();
 
-        // settings.section 在 rc.1 仍是受支持的第三方入口（契约 list/root，id 必填、
-        // order 升序、label 支持 thunk）。id/order 与官方五个 section 都不冲突。
-        // 文案必须是「外观与壁纸」而不是「外观」：官方 General 页里已经有一行叫「外观」
-        //（settings.general.item id='appearance'），两个同名入口会让用户不知道该点哪个。
-        // icon 不注册 —— 宿主会降级成齿轮 IconSettingsOutlineMedium(16)，语义合适。
-        const disposeSection = ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
-          id: SECTION_ID,
-          order: SECTION_ORDER,
-          label: () => '外观与壁纸',
+        // —— 入口：左侧栏主导航（sidebar.panellist + main）——
+        //
+        // 2.4.0 从 设置 → 外观与壁纸（settings.section）搬到这里。
+        // 跟「歸藏设计」「技能管理」同一套做法：sidebar.panellist 挂一行
+        // （图标 + 名字），main 是 keyed 槽，按同一个 id 派发整页面板。
+        // 两处的 id 必须一致（PANEL_ID）—— 宿主要靠它把导航行与面板对上。
+        //
+        // 注意 sidebar.panellist 的 id 是新起的（theme-wallpaper），
+        // 没占用别的插件的格子，也不会把谁的入口顶掉。
+        const disposePanelRow = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: PANEL_ID,
+          order: PANEL_ORDER,
+          label: () => PANEL_LABEL,
+        }, PanelIcon));
+        const disposePanelPage = ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: PANEL_ID,
         }, AppPage));
 
         const disposeStyle = installStyles();
 
         return () => {
           try { bgTeardown(); } catch (e) { /* 忽略 */ }
-          try { disposeSection(); } catch (e) { /* 忽略 */ }
+          try { disposePanelRow(); } catch (e) { /* 忽略 */ }
+          try { disposePanelPage(); } catch (e) { /* 忽略 */ }
           try { disposeStyle(); } catch (e) { /* 忽略 */ }
           try { disposeThemeChange(); } catch (e) { /* 忽略 */ }
           // 主题层与元素级 CSS 都要撤：令牌层撤不干净会让宿主一直用插件的配色。
